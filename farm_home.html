@@ -220,6 +220,7 @@
     <input id="nmIn" maxlength="8" placeholder="별명 (진짜 이름은 쓰지 않아요)">
     <div class="cols" id="colList"></div>
   </div>
+  <div class="card hidden" id="liveCard"><h3>🟢 지금 친구들이 놀고 있는 방</h3><div class="list" id="liveBox"></div></div>
   <div class="card" style="text-align:center"><h3 style="text-align:left">3️⃣ 농장으로 출발!</h3>
     <div class="big">
       <button class="btn g" id="soloBtn">🌱 혼자 농사짓기</button>
@@ -1517,9 +1518,9 @@ function goJail(s){ P.jail = performance.now() + s*1000; closeOv(); endFish(); P
   [880,660,880,660].forEach((q,i) => tone(q,.18,'square',.05,0,i*.2)); setTimeout(() => { f.classList.remove('on'); setMap('jail', 5.5, 5.2, 0); }, 1300); }
 function freeJail(byHost){ if(!P.jail) return; P.jail = 0; $('jailChip').classList.add('hidden'); setMap('farm', HOME.x, HOME.y, 0); SND.win(); msg(byHost ? '🔓 방장님이 풀어 줬어요! 앞으로 사이좋게 지내요 😊' : '🔓 반성 끝! 자유다~ 앞으로 사이좋게 지내요 😊', 3000); }
 function openAdmin(){ if(NF.role !== 'host') return; openAdmin.t = performance.now(); const list = Object.entries(PEERS).filter(([id, p]) => p.L);
-  const o = $('ov'); ov(`<div class="hd">👮 방장 메뉴</div><div class="netMsg">친구를 잠깐 🚔 감옥에 보낼 수 있어요. 시간이 지나면 저절로 풀려나요.</div>
+  const o = $('ov'); ov(`<div class="hd">👮 방장 메뉴</div><div class="netMsg">친구를 잠깐 🚔 감옥에 보내거나, 🚪 방에서 내보낼 수 있어요. (내보낸 친구는 이 방에 다시 못 들어와요)</div>
     <div class="list adm" style="margin-top:8px">${list.length ? list.map(([id, p]) => { const left = JAILN[p.L.n] > Date.now() ? Math.ceil((JAILN[p.L.n] - Date.now())/1000) : 0;
-      return `<div class="it"><div class="e">${p.j || left ? '🚔' : '🧒'}</div><div class="n">${esc(p.L.n)}<small>${p.j || left ? `감옥에 있어요 (${left}초 남음)` : mapName(p.mp || 'farm')}</small></div>${p.j || left ? `<button class="btn g" data-free="${id}">🔓 풀어주기</button>` : `<button class="btn r" data-j="${id}" data-s="60">🚔 1분</button><button class="btn r" data-j="${id}" data-s="180">🚔 3분</button>`}</div>`; }).join('') : '<div class="netMsg">아직 들어온 친구가 없어요</div>'}</div>
+      return `<div class="it"><div class="e">${p.j || left ? '🚔' : '🧒'}</div><div class="n">${esc(p.L.n)}<small>${p.j || left ? `감옥에 있어요 (${left}초 남음)` : mapName(p.mp || 'farm')}</small></div>${p.j || left ? `<button class="btn g" data-free="${id}">🔓 풀어주기</button>` : `<button class="btn r" data-j="${id}" data-s="60">🚔 1분</button><button class="btn r" data-j="${id}" data-s="180">🚔 3분</button>`}<button class="btn" data-kick="${id}">🚪 내보내기</button></div>`; }).join('') : '<div class="netMsg">아직 들어온 친구가 없어요</div>'}</div>
     <div class="row"><button class="btn r" id="aLeg">${monEvent().legend ? '👑 전설 이벤트 진행 중' : '👑 전설 이벤트 시작 (30분)'}</button><button class="btn" id="aMyth">${monEvent().myth ? '✨ 환상 이벤트 진행 중' : '✨ 환상 이벤트 시작 (15분)'}</button><button class="btn g" id="aRaid">🐉 보스 레이드 소환</button></div>
     <div class="row"><button class="btn g" id="aSnow">${SNOW ? '☃️ 눈사람이 마을에 있어요' : '☃️ 눈사람 소환 (크리스마스 이벤트)'}</button></div>
     <div class="row"><button class="btn ${W.chatOff ? 'g' : 'y'}" id="aChat">${W.chatOff ? '💬 글쓰기 채팅 켜기' : '🔒 글쓰기 채팅 잠그기'}</button></div>
@@ -1527,6 +1528,7 @@ function openAdmin(){ if(NF.role !== 'host') return; openAdmin.t = performance.n
     o.dataset.adm = '1'; $('aLeg').onclick = () => { delete o.dataset.adm; closeOv(); startMonEvent('legend'); }; $('aMyth').onclick = () => { delete o.dataset.adm; closeOv(); startMonEvent('myth'); };
     $('aRaid').onclick = () => { if(SNOW){ msg('이미 마을에 보스(또는 눈사람)가 있어요!', 1500); return; } delete o.dataset.adm; closeOv(); raidSpawn(); }; $('aSnow').onclick = () => { if(SNOW){ msg('☃️ 이미 마을에 눈사람이 있어요!', 1500); return; } delete o.dataset.adm; closeOv(); snowSpawn(true); }; $('aChat').onclick = () => { wall('chatOff', W.chatOff ? 0 : 1); saveWorld(); msg(W.chatOff ? '🔒 친구들은 정해진 말만 할 수 있어요' : '💬 글쓰기 채팅을 켰어요', 1800); openAdmin(); }; $('aX').onclick = () => { delete o.dataset.adm; closeOv(); };
     $('aVisit').onclick = () => { delete o.dataset.adm; closeOv(); if(P.map === 'jail') setMap('farm', HOME.x, HOME.y, 0); else doWarp({to:'jail', x:6, y:8.9, d:3}); };
+    o.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const id = b.dataset.kick, p = PEERS[id]; if(!p) return; KICK.id[id] = 1; if(p.L) KICK.n[p.L.n] = 1; lnSend({t:'kick', to:id}); delete PEERS[id]; advertise(); renderRoom(); SND.no(); msg(`🚪 ${esc(p.L ? p.L.n : '친구')} 친구를 방에서 내보냈어요`, 2000); openAdmin(); });
     o.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { const p = PEERS[b.dataset.j], sec = +b.dataset.s; if(!p) return; JAILN[p.L.n] = Date.now() + sec*1000; lnSend({t:'jail', to:b.dataset.j, s:sec}); SND.no(); msg(`🚔 ${esc(p.L.n)} 친구를 감옥에 보냈어요 (${sec/60}분)`, 2000); openAdmin(); });
     o.querySelectorAll('[data-free]').forEach(b => b.onclick = () => { const p = PEERS[b.dataset.free]; if(!p) return; delete JAILN[p.L.n]; lnSend({t:'free', to:b.dataset.free}); SND.win(); msg(`🔓 ${esc(p.L.n)} 친구를 풀어 줬어요`, 2000); openAdmin(); }); }); }
 $('adminBtn').onclick = openAdmin;
@@ -1756,6 +1758,7 @@ function onRelay(topic, o){ if(!o || !o.m || o.f === NF.myId) return; const ch =
   if(ch === 'p'){ peerMsg(o.f, o.m); return; }
   if(NF.role === 'host' && ch === 'h') hostRecv(o.f, o.m); else if(NF.role === 'client' && ch === 'a'){ NF.hostSeen = performance.now(); clientRecv(o.m); } }
 function peerMsg(f, m){ if(['mb','mba','mbn','mg','mgo','mgn','mann'].includes(m.t)){ monNet(f, m); return; } const now = performance.now(); let p = PEERS[f];
+  if(NF.role === 'host' && (KICK.id[f] || m.L && KICK.n[m.L.n])){ if(m.t === 'pos' && now - (KICK.t[f] || 0) > 2000){ KICK.t[f] = now; KICK.id[f] = 1; lnSend({t:'kick', to:f}); } return; }
   if(m.t === 'pos'){ if(!p){ p = PEERS[f] = {x:m.x, y:m.y, rx:m.x, ry:m.y, d:0, mv:0, t:0}; if(W) msg(`👋 ${esc(m.L.n)} 친구가 놀러 왔어요!`, 2000); } if(p.mp !== m.mp){ p.rx = m.x; p.ry = m.y; } Object.assign(p, {x:m.x, y:m.y, d:m.d, mv:m.m, sleep:!!m.s, j:!!m.j, L:m.L, mp:m.mp || 'farm', seen:now});
     if(NF.role === 'host' && !m.j && JAILN[m.L.n] > Date.now() && now - (p.jsent || 0) > 3000){ p.jsent = now; lnSend({t:'jail', to:f, s:Math.ceil((JAILN[m.L.n] - Date.now())/1000)}); } if($('ov').dataset.adm && now - (openAdmin.t || 0) > 1500) openAdmin(); }
   else if(p && m.t === 'say'){ const s = cleanTalk(m.s || ''); if(!s) return; p.bub = {s, until:now + 4500}; addChat(p.L ? p.L.n : '친구', s); if(p.mp === P.map) SND.pop(); }
@@ -1767,12 +1770,14 @@ function pubPos(force){ if(!NF.role) return; const now = performance.now(), sig 
   pubP({t:'pos', x:+P.x.toFixed(2), y:+P.y.toFixed(2), d:P.d, m:P.mv ? 1 : 0, s:P.sleep ? 1 : 0, j:P.jail ? 1 : 0, mp:P.map, L:look()}); }
 function hostRecv(f, m){
   if(m.t === 'ping'){ lnSend({t:'pong', to:f}); return; }
+  if(KICK.id[f] || (m.t === 'hello' && KICK.n[m.n])){ KICK.id[f] = 1; lnSend({t:'kick', to:f}); return; }
   if(m.t === 'hello') lnSend({t:'w', W:{...W, ds:CFG.day || 300}, to:f});
   else if(m.t === 'act' && W){ const r = doAct(m.a, m.i, m.k, m.mp); lnSend({t:'res', to:f, id:m.id, ...r}); }
   else if(m.t === 'ship' && W) addShip(m.it);
   else if(m.t === 'snowhit') snowHit(m.d, m.n, f);
   else if(m.t === 'snowcatch' && SNOW && !SNOW.sp){ SNOW.hp = 1; snowHit(1, m.n, f); } }
 function clientRecv(m){
+  if(m.t === 'kick' && m.to === NF.myId){ KICKED_ME = NF.code; if(W) leaveRoom('🚪 방장이 방에서 내보냈어요'); return; }
   if(m.t === 'w'){ const first = !W; W = m.W; recalcDyn(); paintGround(MAPS.farm); if(first && NF.joined){ NF.joined(); return; } if(m.nd) morning(m.po); else if(M && M.cave) M = getMap(M.id); renderGoals(); }
   if(!W) return;
   if(m.t === 'd'){ if(!W[m.k]) W[m.k] = {}; if(m.v === null) delete W[m.k][m.i]; else W[m.k][m.i] = m.v; if(m.k === 'deco') recalcDyn(); }
@@ -1793,7 +1798,7 @@ function netDialog(html, after){ const o = $('netOv'); o.innerHTML = `<div class
 function netClose(){ $('netOv').classList.add('hidden'); }
 function netReset(){ NF.leaving = true; if(NF.mq){ try{ NF.mq.close(); }catch(e){} } NF.mq = null; NF.role = null; NF.code = null; NF.joined = null; NF.leaving = false; for(const k in PEERS) delete PEERS[k]; }
 async function hostRoom(){ ac(); saveSet(); netDialog('<div class="hd">📡 방 만드는 중…</div><div class="netMsg" id="nStat">잠깐만 기다려요</div>');
-  netReset(); NF.role = 'host'; NF.code = String(1000 + Math.floor(Math.random()*9000)); NF.myId = 'h' + Math.random().toString(36).slice(2, 9); NF.base = `jhgames/farm/${NF.code}/`;
+  netReset(); NF.role = 'host'; NF.code = String(1000 + Math.floor(Math.random()*9000)); NF.myId = 'h' + Math.random().toString(36).slice(2, 9); NF.base = `${NET_NS}${NF.code}/`;
   let ok = false; for(let i = 0; i < BROKERS.length && !ok; i++){ try{ await relayOpen(i); ok = true; }catch(e){} }
   if(!ok){ netReset(); netDialog(`<div class="hd">😢</div><div class="netMsg">${NET_ERR}</div><div class="row"><button class="btn y" id="nOk">확인</button></div>`, () => $('nOk').onclick = netClose); return; }
   NF.mq.sub(NF.base + 'h'); NF.mq.sub(NF.base + 'p'); loadWorld(); advertise();
@@ -1805,11 +1810,12 @@ function joinDialog(t){ netDialog(`<div class="hd">🔑 방 들어가기</div><d
   const inp = $('codeIn'); inp.oninput = () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 4); }; inp.onkeydown = e => { if(e.key === 'Enter') $('jGo').click(); }; setTimeout(() => inp.focus(), 100);
   $('jX').onclick = () => { netReset(); netClose(); }; $('jGo').onclick = () => { const c = inp.value; if(c.length !== 4){ $('jMsg').textContent = '숫자 4개를 넣어요'; return; } joinRoom(c); }; }); }
 async function joinRoom(code, pref){ ac(); saveSet(); $('jGo').disabled = true; netReset(); W = null; W_OWN = false;
-  NF.role = 'client'; NF.code = code; NF.myId = 'c' + Math.random().toString(36).slice(2, 9); NF.base = `jhgames/farm/${code}/`; let any = false;
+  NF.role = 'client'; NF.code = code; NF.myId = 'c' + Math.random().toString(36).slice(2, 9); NF.base = `${NET_NS}${code}/`; let any = false;
   const order = BROKERS.map((_, i) => i); if(pref !== undefined){ order.splice(order.indexOf(pref), 1); order.unshift(pref); }
   for(const i of order){ try{ await relayOpen(i); }catch(e){ continue; } any = true; NF.mq.sub(NF.base + 'a'); NF.mq.sub(NF.base + 'p'); setNetStatus(`🔍 농장 ${code}을(를) 찾는 중… (서버 ${i + 1}번)`);
-    const found = await new Promise(res => { let tm; NF.joined = () => { clearTimeout(tm); res(true); }; tm = setTimeout(() => res(false), 5000); const hi = () => { if(NF.mq && !W) lnSend({t:'hello'}); }; hi(); setTimeout(hi, 1500); setTimeout(hi, 3000); });
-    if(found){ NF.hostSeen = performance.now(); netClose(); enterGame(); return; } try{ NF.mq.close(); }catch(e){} NF.mq = null; }
+    const found = await new Promise(res => { let tm; NF.joined = () => { clearTimeout(tm); res(true); }; tm = setTimeout(() => res(false), 5000); const hi = () => { if(NF.mq && !W) lnSend({t:'hello', n:look().n}); }; hi(); setTimeout(hi, 1500); setTimeout(hi, 3000); });
+    if(found){ NF.hostSeen = performance.now(); netClose(); enterGame(); return; } try{ NF.mq.close(); }catch(e){} NF.mq = null; if(KICKED_ME === code) break; }
+  if(KICKED_ME === code){ netReset(); joinDialog('🚪 방장이 내보낸 방이라 지금은 들어갈 수 없어요'); return; }
   netReset(); joinDialog('⚠️ ' + (any ? '농장을 찾을 수 없어요. 코드가 맞는지, 방장이 방을 만들었는지 확인해요' : NET_ERR.replace(/<br>/g, ' '))); }
 function leaveRoom(why){ if(NF.role === 'host'){ saveWorld(); lnSend({t:'close'}); unadvertise(); } pubP({t:'bye'}); netReset(); quitToTitle(why); }
 addEventListener('pagehide', () => { if(NF.role){ if(NF.role === 'host'){ saveWorld(); lnSend({t:'close'}); unadvertise(); } pubP({t:'bye'}); } });
@@ -1817,7 +1823,7 @@ setInterval(() => { const now = performance.now(); for(const k in PEERS) if(now 
   if(NF.role === 'client' && W && now - NF.hostSeen > 12000) leaveRoom('방장과 연결이 끊어졌어요 😢'); if(isHostLike() && W && !$('hud').classList.contains('hidden')) saveWorld(); }, 2000);
 
 /* ================= 열린 방 목록 ================= */
-const ROOMS_T = 'jhgames/farm/rooms/';
+const NET_NS = 'jhgames/farmhome/', ROOMS_T = NET_NS + 'rooms/';
 function advertise(){ clearInterval(advertise.iv); const go = () => { if(NF.role !== 'host' || !NF.mq) return; NF.mq.pub(ROOMS_T + NF.code, {code:NF.code, n:look().n, f:SET.face, c:Object.keys(PEERS).length + 1, d:W ? W.day : 1, ts:Date.now()}, true); };
   go(); advertise.iv = setInterval(go, 10000); }
 function unadvertise(){ clearInterval(advertise.iv); try{ if(NF.mq && NF.code) NF.mq.pub(ROOMS_T + NF.code, null, true); }catch(e){} }
@@ -1833,10 +1839,26 @@ async function roomList(){ if(RL) RL.conns.forEach(c => { try{ c.close(); }catch
     $('rlBox').querySelectorAll('[data-room]').forEach(b => b.onclick = () => { const code = b.dataset.room, bi = +b.dataset.b; rlStop(); joinDialog(`📡 ${code}번 방에 들어가는 중…`); $('codeIn').value = code; $('jGo').disabled = true; joinRoom(code, bi); }); };
   await Promise.all(BROKERS.map(async (url, bi) => { let api; try{ api = await mqttConnect(url, (topic, o) => {
       if(topic.startsWith(ROOMS_T)){ const code = topic.slice(ROOMS_T.length); if(!o){ delete my.rooms[code]; draw(); return; } if(!/^\d{4}$/.test(code) || my.rooms[code] && my.rooms[code].ts > o.ts) return;
-        if(Math.abs(Date.now() - (o.ts || 0)) > 3600e3) return; my.rooms[code] = {...o, code, b:bi}; api.sub(`jhgames/farm/${code}/a`); api.pub(`jhgames/farm/${code}/h`, {f:tmp, m:{t:'ping'}}); draw(); }
+        if(Math.abs(Date.now() - (o.ts || 0)) > 3600e3) return; my.rooms[code] = {...o, code, b:bi}; api.sub(`${NET_NS}${code}/a`); api.pub(`${NET_NS}${code}/h`, {f:tmp, m:{t:'ping'}}); draw(); }
       else if(o && o.m && o.m.t === 'pong' && o.m.to === tmp){ const code = topic.split('/')[2]; if(my.rooms[code]){ my.rooms[code].b = bi; my.alive[code] = 1; draw(); } } }); }catch(e){ return; }
     if(RL !== my){ api.close(); return; } my.conns.push(api); api.sub(ROOMS_T + '+'); }));
   setTimeout(() => { if(RL === my){ my.done = true; draw(); } }, 3500); }
+const KICK = {id:{}, n:{}, t:{}}; let KICKED_ME = null, LW = null;
+async function lobbyStart(){ if(LW || NF.role) return; const my = LW = {rooms:{}, alive:{}, conns:[], subd:{}}, tmp = 'l' + Math.random().toString(36).slice(2, 9);
+  const ping = (api, code) => { try{ api.pub(`${NET_NS}${code}/h`, {f:tmp, m:{t:'ping'}}); }catch(e){} };
+  const draw = () => { if(LW !== my) return; const now = Date.now(), live = Object.values(my.rooms).filter(r => now - (my.alive[r.code] || 0) < 25000).sort((a, b) => b.c - a.c || b.ts - a.ts), card = $('liveCard');
+    card.classList.toggle('hidden', !live.length); const html = live.map(r => `<div class="it"><div class="e"><img src="${FACE_SRCS[r.f] || FACE_SRCS[0]}" style="width:44px;height:44px;object-fit:contain"></div><div class="n">${esc(r.n)}의 농장<small>👧 ${r.c}명 놀고 있어요 · 🌅 ${r.d}일째</small></div><button class="btn g" data-lv="${r.code}" data-b="${r.b}">🌾 들어가기</button></div>`).join('');
+    if(my.html === html) return; my.html = html; $('liveBox').innerHTML = html;
+    $('liveBox').querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { const code = b.dataset.lv, bi = +b.dataset.b; ac(); saveSet(); lobbyStop(); joinDialog(`📡 ${esc(my.rooms[code] ? my.rooms[code].n : code)}의 농장에 들어가는 중…`); $('codeIn').value = code; $('jGo').disabled = true; joinRoom(code, bi); }); };
+  await Promise.all(BROKERS.map(async (url, bi) => { let api; try{ api = await mqttConnect(url, (topic, o) => { if(LW !== my) return;
+      if(topic.startsWith(ROOMS_T)){ const code = topic.slice(ROOMS_T.length); if(!o){ delete my.rooms[code]; draw(); return; } if(!/^\d{4}$/.test(code) || Math.abs(Date.now() - (o.ts || 0)) > 3600e3) return;
+        const old = my.rooms[code]; if(old && old.ts > o.ts) return; my.rooms[code] = {...o, code, b:old ? old.b : bi}; if(!my.subd[code + '_' + bi]){ my.subd[code + '_' + bi] = 1; api.sub(`${NET_NS}${code}/a`); } ping(api, code); draw(); }
+      else if(o && o.m && o.m.t === 'pong' && o.m.to === tmp){ const code = topic.split('/')[2]; if(my.rooms[code]){ my.rooms[code].b = bi; my.alive[code] = Date.now(); draw(); } } }); }catch(e){ return; }
+    if(LW !== my){ try{ api.close(); }catch(e){} return; } my.conns.push(api); api.sub(ROOMS_T + '+'); }));
+  my.iv = setInterval(() => { if(LW !== my) return; for(const api of my.conns) for(const code in my.rooms) ping(api, code); draw(); }, 8000); }
+function lobbyStop(){ if(LW){ clearInterval(LW.iv); LW.conns.forEach(c => { try{ c.close(); }catch(e){} }); LW = null; } const c = $('liveCard'); if(c) c.classList.add('hidden'); }
+setInterval(() => { const onTitle = !$('setup').classList.contains('hidden') && !NF.role; if(onTitle && !LW) lobbyStart(); else if(!onTitle && LW) lobbyStop(); }, 2000);
+setTimeout(() => { if(!$('setup').classList.contains('hidden') && !NF.role) lobbyStart(); }, 600);
 function rlStop(){ if(RL){ RL.conns.forEach(c => { try{ c.close(); }catch(e){} }); RL = null; } }
 
 /* ================= 시작 화면 ================= */
