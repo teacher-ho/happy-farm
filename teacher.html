@@ -13,7 +13,7 @@ button.g{background:#eee;color:#333}button.x{background:#e63946}.q{display:flex;
 <div id="lock"><div style="font-size:60px">👨‍🏫</div><b>행복 농장 · 준호쌤 답장함 (교사용)</b><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button id="go">열기</button><small>이 파일은 아이들·학부모에게 배포하지 마세요</small></div>
 <header>👨‍🏫 준호쌤 답장함 <small>행복 농장(집에서 하기) 메시지</small><span id="st">연결 중…</span></header>
 <main><div id="list"></div><div id="view"><div id="msgs"><p style="color:#888;padding:20px">왼쪽에서 아이를 고르면 메시지가 보여요.</p></div>
-<div class="q" id="quick"></div><div id="box"><textarea id="rep" maxlength="200" placeholder="답장 쓰기 (200자)"></textarea><button id="send">💌 답장 보내기</button><button class="x" id="del">🗑 대화 지우기</button></div></div></main>
+<div class="q" id="quick"></div><div id="box"><textarea id="rep" maxlength="200" placeholder="답장 쓰기 (200자)"></textarea><button id="send">💌 답장 보내기</button><button class="x" id="del">🗑 대화 지우기</button></div><div id="note" style="font-size:13px;color:#555;padding:4px 2px;min-height:18px"></div><button id="resend" style="display:none">🔁 다시 보내기</button></div></main>
 <script>
 const PIN_H = '37780e03d005e85a77249dd5e24e4a7d5b20b20d185df215204e18af07bba9ec'; // 교사용 PIN의 SHA-256 (PIN을 바꾸려면 새 PIN의 SHA-256 값을 넣으세요)
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -47,14 +47,22 @@ function onMsg(t, o){ const isM = t.startsWith(JT + 'm/'), id = t.slice((JT + (i
 const lastK = id => { const l = (K[id] && K[id].list) || []; return l.length ? l[l.length - 1].at : 0; }, lastR = id => { const l = (R[id] && R[id].list) || []; return l.length ? l[l.length - 1].at : 0; };
 function render(){ const ids = Object.keys(K).sort((a, b) => lastK(b) - lastK(a));
   $('list').innerHTML = ids.length ? ids.map(id => { const k = K[id], un = (k.list || []).filter(m => m.at > lastR(id)).length; return `<div class="t ${id === cur ? 'on' : ''}" data-id="${id}"><span style="font-size:26px">${AVA[k.a] || '🙂'}</span><div><b>${esc(k.n || '이름 없음')}</b><small>${tm(lastK(id))} · ${esc(((k.list || []).slice(-1)[0] || {}).t || '').slice(0, 18)}</small></div>${un ? `<span class="u">${un}</span>` : ''}</div>`; }).join('') : '<p style="color:#888;padding:14px">아직 받은 메시지가 없어요.</p>';
-  $('list').querySelectorAll('.t').forEach(el => el.onclick = () => { cur = el.dataset.id; render(); });
+  $('list').querySelectorAll('.t').forEach(el => el.onclick = () => { cur = el.dataset.id; note(''); $('resend').style.display = 'none'; render(); });
   if(!cur || !K[cur]){ return; } const all = (K[cur].list || []).map(m => ({...m, k:1})).concat(((R[cur] || {}).list || []).map(m => ({...m, k:0}))).sort((a, b) => a.at - b.at);
   $('msgs').innerHTML = `<div style="font-weight:900;margin-bottom:6px">${AVA[K[cur].a] || '🙂'} ${esc(K[cur].n)}</div>` + all.map(m => `<div class="b ${m.k ? 'k' : 'r'}">${esc(m.t)}<div class="tm">${m.k ? '' : '👨‍🏫 '}${tm(m.at)}</div></div>`).join(''); $('msgs').scrollTop = 1e9; }
 function pubAll(t, o){ conns.forEach(c => c.pub(t, o, true)); }
-$('send').onclick = () => { const v = $('rep').value.trim(); if(!cur || !v) return; const list = (((R[cur] || {}).list) || []).concat([{t:v.slice(0, 200), at:Date.now()}]).slice(-30); R[cur] = {list, ts:Date.now()}; pubAll(JT + 'r/' + cur, R[cur]); $('rep').value = ''; render(); };
+const note = t => { const n = $('note'); if(n) n.textContent = t; };
+async function freshPub(t, o){ await Promise.all(BROKERS.map(async url => { try{ const c = await mqttConnect(url, () => {}); c.pub(t, o, true); setTimeout(() => c.close(), 1500); }catch(e){} })); }
+async function verify(id, ts){ let n = 0; await Promise.all(BROKERS.map(async url => { try{ let hit = false; const c = await mqttConnect(url, (t, o) => { if(t === JT + 'r/' + id && o && o.ts === ts) hit = true; }); c.sub(JT + 'r/' + id); await new Promise(r => setTimeout(r, 3000)); c.close(); if(hit) n++; }catch(e){} })); return n; }
+async function deliver(id){ const o = R[id]; if(!o) return; note('📡 답장을 서버에 저장하는 중…'); pubAll(JT + 'r/' + id, o); await new Promise(r => setTimeout(r, 1200));
+  let n = await verify(id, o.ts); if(!n){ note('🔁 다시 보내는 중…'); await freshPub(JT + 'r/' + id, o); await new Promise(r => setTimeout(r, 1200)); n = await verify(id, o.ts); }
+  if(!R[id] || R[id].ts !== o.ts) return; note(n ? `✅ 답장이 저장됐어요 (서버 ${n}곳) · 아이가 '답장 확인'을 누르면 보여요` : '⚠️ 답장을 저장하지 못했어요. 인터넷 확인 후 아래 [다시 보내기]를 눌러요'); $('resend').style.display = n ? 'none' : ''; }
+$('send').onclick = () => { const v = $('rep').value.trim(); if(!cur || !v) return; const list = (((R[cur] || {}).list) || []).concat([{t:v.slice(0, 200), at:Date.now()}]).slice(-30); R[cur] = {list, ts:Date.now()}; $('rep').value = ''; render(); deliver(cur); };
+$('resend').onclick = () => { if(cur) deliver(cur); };
 $('del').onclick = () => { if(!cur || !confirm('이 아이와의 대화를 서버에서 지울까요? (아이 기기에 남은 기록은 그대로예요)')) return; pubAll(JT + 'm/' + cur, null); pubAll(JT + 'r/' + cur, null); delete K[cur]; delete R[cur]; cur = null; $('msgs').innerHTML = ''; render(); };
 $('quick').innerHTML = QUICK.map(q => `<button>${q}</button>`).join(''); $('quick').querySelectorAll('button').forEach(b => b.onclick = () => { $('rep').value = ($('rep').value ? $('rep').value + ' ' : '') + b.textContent; $('rep').focus(); });
-async function start(){ for(const url of BROKERS){ try{ const c = await mqttConnect(url, onMsg); c.sub(JT + 'm/+'); c.sub(JT + 'r/+'); conns.push(c); c.onclose = () => { conns = conns.filter(x => x !== c); st(); }; }catch(e){} } st(); }
+async function link(url){ if(conns.some(c => c.url === url)) return; try{ const c = await mqttConnect(url, onMsg); c.url = url; c.sub(JT + 'm/+'); c.sub(JT + 'r/+'); conns.push(c); c.onclose = () => { conns = conns.filter(x => x !== c); st(); }; }catch(e){} st(); }
+async function start(){ await Promise.all(BROKERS.map(link)); setInterval(() => BROKERS.forEach(link), 15000); }
 const st = () => $('st').textContent = conns.length ? `✅ 서버 ${conns.length}곳 연결됨` : '⚠️ 연결 안 됨 (새로고침)';
 $('go').onclick = async () => { if(await sha($('pin').value) === PIN_H){ $('lock').remove(); start(); } else { $('pin').value = ''; $('pin').placeholder = '다시 입력'; } }; $('pin').onkeydown = e => { if(e.key === 'Enter') $('go').click(); };
 </script></body></html>

@@ -1419,12 +1419,14 @@ let JLOC = store.get('farmJunho', {mine:[], rep:[], seen:0});
 async function jConn(fn){ const out = []; await Promise.all(BROKERS.map(async url => { try{ const api = await mqttConnect(url, (t, o) => fn && fn(t, o)); out.push(api); }catch(_){} })); return out; }
 async function jPub(topic, obj){ const cs = await jConn(); cs.forEach(c => c.pub(topic, obj, true)); setTimeout(() => cs.forEach(c => c.close()), 900); return cs.length; }
 async function jFetch(){ let rep = null, mine = null; const cs = await jConn((t, o) => { if(!o) return; if(t === JT + 'r/' + KID && (!rep || (o.ts || 0) > (rep.ts || 0))) rep = o; if(t === JT + 'm/' + KID && (!mine || (o.ts || 0) > (mine.ts || 0))) mine = o; });
-  cs.forEach(c => { c.sub(JT + 'r/' + KID); c.sub(JT + 'm/' + KID); }); await new Promise(r => setTimeout(r, 1800)); cs.forEach(c => c.close());
+  cs.forEach(c => { c.sub(JT + 'r/' + KID); c.sub(JT + 'm/' + KID); }); await new Promise(r => setTimeout(r, 3000)); cs.forEach(c => c.close());
   if(rep && Array.isArray(rep.list)) JLOC.rep = rep.list.slice(-30); if(mine && Array.isArray(mine.list) && mine.list.length > JLOC.mine.length) JLOC.mine = mine.list.slice(-30); store.set('farmJunho', JLOC); return cs.length; }
 const jUnread = () => JLOC.rep.filter(r => r.at > (JLOC.seen || 0)).length;
 function jThreadHTML(){ const all = JLOC.mine.map(m => ({...m, me:1})).concat(JLOC.rep.map(r => ({...r, me:0}))).sort((a, b) => a.at - b.at).slice(-20);
   const tm = at => { const d = new Date(at); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   return all.length ? all.map(m => `<div style="display:flex;justify-content:${m.me ? 'flex-end' : 'flex-start'};margin:4px 0"><div style="max-width:78%;background:${m.me ? '#fff3b0' : '#d0f4de'};border-radius:12px;padding:6px 10px;font-size:14px;text-align:left">${m.me ? '' : `<b>${junhoImg(20)} 준호쌤</b><br>`}${esc(m.t)}<div style="font-size:10px;color:#888;text-align:right">${tm(m.at)}</div></div></div>`).join('') : '<div class="netMsg">아직 주고받은 메시지가 없어요. 준호쌤에게 첫 메시지를 남겨 봐요!</div>'; }
+async function jLive(){ if(jLive.cs) return; jLive.cs = []; const cs = await jConn((t, o) => { if(!o || t !== JT + 'r/' + KID || !Array.isArray(o.list)) return; if(JSON.stringify(o.list.slice(-30)) === JSON.stringify(JLOC.rep)) return; JLOC.rep = o.list.slice(-30); JLOC.seen = Date.now(); store.set('farmJunho', JLOC); if($('jTh')){ $('jTh').innerHTML = jThreadHTML(); $('jTh').scrollTop = 1e9; SND.pop(); } });
+  cs.forEach(c => c.sub(JT + 'r/' + KID)); jLive.cs = cs; const iv = setInterval(() => { if(!$('jTh')){ clearInterval(iv); cs.forEach(c => c.close()); jLive.cs = null; } }, 1500); }
 async function openJunho(){
   const draw = (note) => ov(`<div style="display:flex;gap:10px;align-items:center">${junhoImg(64)}<div style="text-align:left"><div class="hd" style="margin:0">준호쌤</div><div class="netMsg" style="margin:2px 0">${note || pick(JB)}</div></div></div>
     <div id="jTh" style="max-height:38vh;overflow:auto;background:#fff8;border-radius:12px;padding:6px">${jThreadHTML()}</div>
@@ -1437,7 +1439,7 @@ async function openJunho(){
       if(sentToday >= 10){ msg('💌 오늘은 10번 다 보냈어요. 내일 또 보내요!', 2200); return; } if(Date.now() - (JLOC.last || 0) < 20000){ msg('💌 20초 뒤에 다시 보낼 수 있어요', 1800); return; }
       const t = raw.replace(/[<>]/g, '').replace(/\s+/g, ' ').replace(/\d[\d\s-]{6,}\d/g, '***').slice(0, 80), z = t.toLowerCase().replace(/[\s.\-_~!?·,*^0-9]/g, ''); if(BADW.some(b => z.includes(b.replace(/ /g, '')))){ msg('🙅 고운 말로 다시 써 봐요', 2000); SND.no(); return; } JLOC.mine.push({t, at:Date.now()}); JLOC.mine = JLOC.mine.slice(-30); JLOC.last = Date.now(); store.set('farmJunho', JLOC);
       const n = await jPub(JT + 'm/' + KID, {n:look().n, a:SET.face, list:JLOC.mine, ts:Date.now()}); SND.pop(); draw(n ? '💌 메시지를 보냈어요! 준호쌤이 확인하면 답장해 줄게요' : '⚠️ 보내지 못했어요. 인터넷을 확인하고 다시 보내요 (메시지는 저장돼 있어요)'); }; });
-  draw(); if(await jFetch()){ JLOC.seen = Date.now(); store.set('farmJunho', JLOC); if($('jTh')){ $('jTh').innerHTML = jThreadHTML(); $('jTh').scrollTop = 1e9; } } }
+  draw(); jLive(); if(await jFetch()){ JLOC.seen = Date.now(); store.set('farmJunho', JLOC); if($('jTh')){ $('jTh').innerHTML = jThreadHTML(); $('jTh').scrollTop = 1e9; } } }
 // 새 답장 알림 (게임 시작 후 2분마다)
 setInterval(async () => { if(!W || document.hidden) return; const before = JLOC.rep.length; await jFetch(); if(JLOC.rep.length > before || jUnread()) msg('📬 준호쌤이 답장을 보냈어요! 🏘️ 마을 광장의 준호쌤에게 가 봐요', 5000); }, 120000);
 setTimeout(async () => { await jFetch(); if(jUnread()) msg('📬 준호쌤의 새 답장이 있어요! 🏘️ 마을 광장의 준호쌤에게 가 봐요', 5000); }, 8000);
