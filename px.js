@@ -8,13 +8,13 @@
   try{
     const st = document.createElement('style');
     st.textContent = `@font-face{font-family:'${FONT}';src:url('${base}hyeja.ttf') format('truetype');font-display:swap}
-body,button,input,select,textarea,h1,h2,h3,h4{font-family:'${FONT}','Apple SD Gothic Neo','Malgun Gothic',sans-serif!important}
+h1,h2,h3,h4,button,.btn,.hd,title{font-family:'${FONT}','Apple SD Gothic Neo','Malgun Gothic',sans-serif!important}
 img.px,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}`;
     document.head.appendChild(st);
     // 캔버스 글씨도 같은 글꼴로
     const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font');
     if(d && d.set) Object.defineProperty(CanvasRenderingContext2D.prototype, 'font', {configurable:true, get(){ return d.get.call(this); },
-      set(v){ v = String(v); if(!v.includes(FONT)) v = v.replace(/(\d+(?:\.\d+)?(?:px|pt|em|rem)(?:\/\S+)?\s+)(.+)$/, `$1'${FONT}', $2`); d.set.call(this, v); }});
+      set(v){ v = String(v); const big = /\b(bold|[6-9]00)\b/.test(v) || +((v.match(/(\d+(?:\.\d+)?)px/) || [])[1] || 0) >= 22; if(big && !v.includes(FONT)) v = v.replace(/(\d+(?:\.\d+)?(?:px|pt|em|rem)(?:\/\S+)?\s+)(.+)$/, `$1'${FONT}', $2`); d.set.call(this, v); }});
     if(document.fonts && document.fonts.load) document.fonts.load(`20px '${FONT}'`).catch(() => {});
   }catch(e){}
 

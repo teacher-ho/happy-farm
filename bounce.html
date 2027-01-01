@@ -4,7 +4,7 @@
 <script src="px.js" data-ns="hf:"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>우리반 얼굴 공튀기기</title>
+<title>통통 공튀기기</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden;background:#8fd3ff;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -69,7 +69,7 @@
 
 <!-- 캐릭터 선택 -->
 <div class="screen" id="menu">
-  <h1>우리반 얼굴 공튀기기</h1>
+  <h1>통통 공튀기기</h1>
   <div class="sub">튀길 친구를 골라요! (✏️ 눌러 이름 바꾸기)</div>
   <div class="chars" id="chars"></div>
   <div class="btns">
@@ -83,11 +83,11 @@
   <div class="panel"><h3>🏆 명예의 전당</h3><div id="rankMenu"></div></div>
   <div class="panel">
     <details><summary>📖 게임 방법 보기</summary><div style="margin-top:8px">
-    👆 떨어지는 얼굴을 <b>터치</b>해서 튀기기 · 땅에 떨어지면 목숨 -1<br>
-    🎯 얼굴 <b>정중앙</b>을 치면 PERFECT · 헛치면 콤보가 끊겨요<br>
-    🔥 <b>10콤보</b> 피버: 점수 2배 · ✨ 가끔 <b>황금 얼굴</b>: 점수 3배<br>
+    👆 떨어지는 캐릭터를 <b>터치</b>해서 튀기기 · 땅에 떨어지면 목숨 -1<br>
+    🎯 캐릭터 <b>정중앙</b>을 치면 PERFECT · 헛치면 콤보가 끊겨요<br>
+    🔥 <b>10콤보</b> 피버: 점수 2배 · ✨ 가끔 <b>황금 캐릭터</b>: 점수 3배<br>
     ⚡ 튀길수록 필살기 게이지가 차요 → 버튼을 누르면 폭탄 싹쓸이!<br>
-    ⭐ 별 +5 · 🐢 슬로모션 · 🎈 얼굴 커짐 · 🛡️ 바닥 방어 · ❤️ 목숨<br>
+    ⭐ 별 +5 · 🐢 슬로모션 · 🎈 캐릭터 커짐 · 🛡️ 바닥 방어 · ❤️ 목숨<br>
     🧲 자석: 별이 끌려와요 · 👯 <b>친구 소환</b>: 다른 친구가 같이 튀어요!<br>
     💣 폭탄에 공이 닿으면 목숨 -1 (폭탄을 터치하면 해체!)<br>
     🌠 레벨업할 때마다 별똥별 비가 내려요 · 4레벨부터 바람
@@ -351,7 +351,7 @@ function tap(px,py){
   if(perfect){ SND.perfect(); popup(b.x,b.y-b.r-10,'PERFECT! +'+pts,'#ffe066',30); burst(px,py,20,['#ffe066','#fff','#ffb800'],280,6); }
   else { SND.hit(state.combo); popup(b.x,b.y-b.r-10,'+'+pts,'#fff'); burst(px,py,10,['#ffcf33','#ff7aa8','#fff','#7ad0ff']); }
   if(state.combo === 10){ state.fever = true; banner = {text:'🔥 FEVER 🔥', sub:'점수 2배!', t:1.5}; SND.power(); }
-  if(state.gold <= 0 && state.hits > 8 && Math.random() < .04){ state.gold = 6; banner = {text:'✨ 황금 얼굴 ✨', sub:'6초 동안 점수 3배!', t:1.5}; SND.gold(); }
+  if(state.gold <= 0 && state.hits > 8 && Math.random() < .04){ state.gold = 6; banner = {text:'✨ 황금 캐릭터 ✨', sub:'6초 동안 점수 3배!', t:1.5}; SND.gold(); }
   const nl = 1 + Math.floor(state.hits/12);
   if(nl > state.level){ state.level = nl; levelUp(); }
 }
@@ -491,7 +491,7 @@ function collect(it, bySkill){
   SND.power();
   const P = (t,c) => popup(it.x,it.y,t,c);
   if(it.k==='slow'){ state.slow = 5; P('🐢 슬로모션!','#9cf29c'); }
-  if(it.k==='big'){ state.big = 8; P('🎈 얼굴 커짐!','#ff9ad5'); }
+  if(it.k==='big'){ state.big = 8; P('🎈 캐릭터 커짐!','#ff9ad5'); }
   if(it.k==='shield'){ state.shield = true; P('🛡️ 바닥 방어!','#7ad0ff'); }
   if(it.k==='heart'){ state.lives = Math.min(5, state.lives+1); P('❤️ 목숨 +1','#ff6b6b'); }
   if(it.k==='magnet'){ state.magnet = 8; P('🧲 별 자석!','#ff8a8a'); }
@@ -618,7 +618,7 @@ function drawHUD(){
   }
 }
 
-/* ---------- 메뉴 배경: 얼굴들이 둥둥 ---------- */
+/* ---------- 메뉴 배경: 캐릭터들이 둥둥 ---------- */
 const deco = faces.map((_,i)=>({face:i, x:Math.random()*innerWidth, y:Math.random()*innerHeight*.8, vx:(Math.random()-.5)*80, vy:(Math.random()-.5)*80, r:34, rot:0, vr:(Math.random()-.5)*2, squash:1, wob:0, hurt:0, main:true}));
 function drawDeco(dt){
   for(const d of deco){

@@ -215,12 +215,12 @@ function drawPet(g, p, x, y, s, o={}){
   // 목걸이 / 목도리
   if(o.collar !== false){ g.fillStyle = '#ff595e'; g.beginPath(); g.ellipse(0, s*.42, s*.24, s*.06, 0, 0, 7); g.fill(); g.fillStyle = '#ffd60a'; g.beginPath(); g.arc(0, s*.48, s*.045, 0, 7); g.fill(); }
   if(p.acc === 'scarf'){ g.fillStyle = '#e63946'; g.beginPath(); g.ellipse(0, s*.42, s*.3, s*.09, 0, 0, 7); g.fill(); g.beginPath(); g.roundRect(s*.08, s*.44, s*.1, s*.25, s*.03); g.fill(); g.fillStyle = '#fff'; g.fillRect(-s*.25, s*.41, s*.5, s*.025); }
-  // 귀 (얼굴 뒤)
+  // 귀 (캐릭터 뒤)
   const im = faces[p.face]; let fw = s, fh = s;
   if(im.naturalWidth){ const k = s/Math.max(im.naturalWidth, im.naturalHeight); fw = im.naturalWidth*k; fh = im.naturalHeight*k; }
   const top = -fh/2 + fh*.06;
   drawEars(g, p, s, top, fw, dark, light, t, o);
-  // 얼굴
+  // 캐릭터
   if(im.naturalWidth){ g.save(); if(o.wet) g.filter = 'saturate(.9)'; g.drawImage(im, -fw/2, -fh/2, fw, fh); g.restore(); }
   // 수염 · 코
   if(p.kind !== 'dog'){ g.strokeStyle = 'rgba(60,40,30,.55)'; g.lineWidth = Math.max(1, s*.012); for(const d of [-1,1]) for(const k of [-1,0,1]){ g.beginPath(); g.moveTo(d*s*.16, s*.16 + k*s*.03); g.lineTo(d*s*.36, s*.12 + k*s*.06); g.stroke(); } }

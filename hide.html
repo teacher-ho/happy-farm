@@ -111,8 +111,8 @@
     <div class="lbl">🤖 컴퓨터 실력</div>
     <div class="seg" id="diffSeg"><button data-v="0">쉬움</button><button data-v="1" class="on">보통</button><button data-v="2">어려움</button></div>
   </div>
-  <div class="lbl" id="soloLbl">⭐ 나는 누구? (내 얼굴을 골라요)</div>
-  <div class="lbl hidden" id="friendLbl">얼굴을 누를 때마다 🟢 숨는 사람(최대 3명) → 🔴 술래 → 선택 안 함</div>
+  <div class="lbl" id="soloLbl">⭐ 나는 누구? (내 캐릭터를 골라요)</div>
+  <div class="lbl hidden" id="friendLbl">캐릭터를 누를 때마다 🟢 숨는 사람(최대 3명) → 🔴 술래 → 선택 안 함</div>
   <div class="grid" id="pick"></div>
   <div class="story" style="margin-top:12px;font-size:13px">🗺️ 장소는 매 판 랜덤! 교실 · 도서관 · 놀이방 · 체육관 · 미술실 · 숲속 캠프</div>
   <button class="big" id="startBtn">🔔 시작!</button>
@@ -443,7 +443,7 @@ function tagFig(f, text, color){
   f.updateMatrixWorld(true); sp.position.copy(f.worldToLocal(c)); sp.scale.set(.9/f.scale.x, 1.12/f.scale.y, 1); sp.userData.tag = true; f.add(sp); return sp;
 }
 
-/* 얼굴 말풍선 */
+/* 캐릭터 말풍선 */
 function faceSprite(face, text, color){
   const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d');
   g.fillStyle = color; g.beginPath(); g.arc(128,128,118,0,7); g.fill(); g.lineWidth = 10; g.strokeStyle = '#fff'; g.stroke();
@@ -510,7 +510,7 @@ function buildMenu(){
     $('pick').appendChild(b); });
 }
 $('startBtn').onclick = () => { ac();
-  if(mode === 'friends' && (seekerFace < 0 || !hiderFaces.length)){ alert('🔴 술래 1명과 🟢 숨는 사람을 골라 주세요!\n얼굴을 한 번 누르면 🟢, 한 번 더 누르면 🔴이 돼요.'); return; }
+  if(mode === 'friends' && (seekerFace < 0 || !hiderFaces.length)){ alert('🔴 술래 1명과 🟢 숨는 사람을 골라 주세요!\n캐릭터를 한 번 누르면 🟢, 한 번 더 누르면 🔴이 돼요.'); return; }
   newRound(); };
 $('quitBtn').onclick = () => { if(!confirm('처음 화면으로 갈까요?')) return; toMenu(); };
 function toMenu(){ clearRound(); phase = 'menu'; setUI('menu'); ['cover','result','blind'].forEach(id => $(id).classList.add('hidden')); $('menu').classList.remove('hidden'); buildMenu(); }

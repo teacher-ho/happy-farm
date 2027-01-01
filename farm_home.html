@@ -1879,9 +1879,8 @@ function enterGame(){ P.ride = ''; setTimeout(renderRideBtn, 50); setTimeout(() 
   msg(NF.role === 'client' ? '🌾 친구 농장에 도착했어요!' : `🌾 ${W.day}일째 농장이에요! 흙밭을 ${HOEH} 괭이로 갈아 봐요`, 2800); }
 function quitToTitle(why){ if(NF.role){ leaveRoom(why); return; } saveWorld(); $('hud').classList.add('hidden'); $('setup').classList.remove('hidden'); $('sleepBar').classList.add('hidden'); closeOv(); renderSetup();
   if(why) netDialog(`<div class="hd">📡</div><div class="netMsg" style="font-size:18px">${esc(why)}</div><div class="row"><button class="btn y" id="nOk">확인</button></div>`, () => $('nOk').onclick = netClose); }
-const HUB = [['bounce','🏀','얼굴 공튀기기'],['soccer','⚽','얼굴 축구'],['dressup','👗','친구 꾸미기'],['feed','🍗','친구 밥 먹이기'],['adventure','🗺️','친구 구출 대모험'],['merge','🧬','친구 합치기 대모험'],
-  ['bomb','💦','물풍선 대작전'],['horse','🐴','친구 말 레이스'],['land','🚩','우리나라 땅따먹기'],['td','🏰','왕국 디펜스'],['pets','🐶','멍냥이 구조대'],['tung','🪵','퉁퉁퉁 도망치기'],
-  ['hide','🦎','카멜레온 숨바꼭질 3D'],['monkey','🐒','산타 원숭이 댄스'],['telemole','🔨','텔레토비 두더지 잡기']];
+const HUB = [['bounce','🏀','통통 공튀기기'],['soccer','⚽','픽셀 축구'],['adventure','🗺️','구출 대모험'],['bomb','💦','물풍선 대작전'],['horse','🐴','말 레이스'],
+  ['land','🚩','우리나라 땅따먹기'],['td','🏰','왕국 디펜스'],['pets','🐶','멍냥이 구조대'],['hide','🦎','카멜레온 숨바꼭질 3D'],['telemole','🔨','텔레토비 두더지 잡기']];
 function openHub(){ const inGame = !$('hud').classList.contains('hidden');
   const card = (f, e, n) => `<button class="btn" data-go="${f}" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:118px;padding:8px 6px"><span style="font-size:30px">${e}</span><span style="font-size:14px">${n}</span></button>`;
   ov(`<div class="hd">🎮 놀이터 · 📚 공부방</div>

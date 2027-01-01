@@ -4,7 +4,7 @@
 <script src="px.js" data-ns="hf:"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>친구 구출 대모험</title>
+<title>구출 대모험</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden;background:#8fd3ff;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -55,7 +55,7 @@
 <canvas id="c"></canvas>
 
 <div class="screen" id="menu">
-  <h1>🫧 친구 구출 대모험</h1>
+  <h1>🫧 구출 대모험</h1>
   <div class="story">앗! 우리 반 친구들이 <b>몬스터 옷</b>에 갇혀 버렸어요!<br>비눗방울로 감싸서 친구들을 구해 주세요. 몬스터도 사실은 우리 친구예요 💕</div>
   <div class="lbl">🦸 주인공을 골라요</div>
   <div class="grid" id="pick"></div>
@@ -512,7 +512,7 @@ function drawCostume(m, x, y, w, h, f, scale=1){
     for(const d of [-1,1]){ ctx.beginPath(); ctx.moveTo(d*8,-20); ctx.lineTo(d*18,-36); ctx.lineTo(d*22,-16); ctx.fill(); }
     if(f !== null) drawFaceImg(f, 0, 0, 46);
   }
-  if(f === null){ // 작은 말랑이 (얼굴 없는 꼬마 몬스터)
+  if(f === null){ // 작은 말랑이 (캐릭터 없는 꼬마 몬스터)
     ctx.fillStyle = '#222'; for(const d of [-1,1]){ ctx.beginPath(); ctx.arc(d*9,-6,4,0,7); ctx.fill(); }
     ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0,2,6,.2,Math.PI-.2); ctx.stroke();
   }

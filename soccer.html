@@ -4,7 +4,7 @@
 <script src="px.js" data-ns="hf:"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>우리반 얼굴 축구</title>
+<title>픽셀 축구</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden;background:#2e7d32;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -67,7 +67,7 @@
 
 <!-- 메뉴 -->
 <div class="screen" id="menu">
-  <h1>⚽ 우리반 얼굴 축구</h1>
+  <h1>⚽ 픽셀 축구</h1>
   <div class="row">
     <span class="label">모드</span>
     <div class="seg" id="modeSeg"><button data-v="cpu" class="on">🤖 컴퓨터와 대결</button><button data-v="2p">👫 2인 대결</button></div>
@@ -92,7 +92,7 @@
     🔵 <b>1P</b>: 태블릿을 <b>기울이면</b> 그 방향으로 달려요. (기울기가 안 되면 왼쪽 화면을 손가락으로 끌어서 조종)<br>
     🔴 <b>2P</b>: <b>오른쪽 화면</b>을 손가락으로 누른 채 끌면 조이스틱처럼 움직여요.<br>
     ⚡ 구석의 <b>대시</b> 버튼: 잠깐 빨라지고 공을 세게 차요.<br>
-    🎁 경기장에 아이템이 나타나요: 🚀 스피드 · 🎈 얼굴 커짐 · 🧊 상대 얼리기 · 🔥 불꽃슛 · 🧱 골문 방어벽<br>
+    🎁 경기장에 아이템이 나타나요: 🚀 스피드 · 🎈 캐릭터 커짐 · 🧊 상대 얼리기 · 🔥 불꽃슛 · 🧱 골문 방어벽<br>
     ⚖️ 경기 중 화면 위 ⚖️ 버튼을 누르면 지금 들고 있는 자세가 '가만히'로 다시 맞춰져요.<br>
     💻 컴퓨터에서는 키보드로도 돼요: 1P <b>WASD + 스페이스</b>, 2P <b>방향키 + 엔터</b>
   </div></details>
@@ -514,11 +514,11 @@ function grab(p, it){
   SND.item(); burst(it.x, it.y, 16, ['#ffe066','#fff',p.color], 220);
   const name = names[p.face];
   if(it.k==='speed'){ p.speed = 6; pop(it.x,it.y,'🚀 스피드 업!', '#ffe066'); }
-  if(it.k==='big'){ p.big = 7; pop(it.x,it.y,'🎈 얼굴 커짐!', '#ff9ad5'); }
+  if(it.k==='big'){ p.big = 7; pop(it.x,it.y,'🎈 캐릭터 커짐!', '#ff9ad5'); }
   if(it.k==='freeze'){ o.frozen = 2.2; SND.freeze(); pop(o.x,o.y-60,'🧊 꽁꽁!', '#9fe3ff'); burst(o.x,o.y,20,['#bff','#fff','#7cf'],200); }
   if(it.k==='fire'){ p.fire = 9; pop(it.x,it.y,'🔥 불꽃슛 장전!', '#ff8a3d'); }
   if(it.k==='wall'){ p.wall = 7; pop(it.x,it.y,'🧱 골문 방어벽!', '#d9a066'); }
-  G.banner = {t:1.1, text: it.e+' '+name, sub: {speed:'빨라졌어요!',big:'얼굴이 커졌어요!',freeze:'상대를 얼렸어요!',fire:'다음 슛이 불꽃슛!',wall:'우리 골문에 벽이 생겼어요!'}[it.k], small:true};
+  G.banner = {t:1.1, text: it.e+' '+name, sub: {speed:'빨라졌어요!',big:'캐릭터가 커졌어요!',freeze:'상대를 얼렸어요!',fire:'다음 슛이 불꽃슛!',wall:'우리 골문에 벽이 생겼어요!'}[it.k], small:true};
 }
 function movePlayers(dt, frozenAll){
   for(const p of G.p){
