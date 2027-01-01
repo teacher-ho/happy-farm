@@ -1390,11 +1390,13 @@ function rankEntry(){ const best = ME.mons.slice().sort((a, b) => b.lv - a.lv ||
   return {n:look().n, dex:dexN(), rb:DEX.filter(k => ME.dex[k] && ME.dex[k].rb).length, lg:ME.mons.filter(m => MONSP[m.sp] && MONSP[m.sp].legend).length, mons:ME.mons.length, bd:badgeN(), win:cntOf('win'),
     best:best ? {sp:best.sp, lv:best.lv, rb:best.rb || 0, nm:monName(best)} : null, sp:Object.keys(ME.spb).filter(k => ME.spb[k]), ts:Date.now()}; }
 function rankPublish(){ clearTimeout(rankT); rankT = setTimeout(async () => { const e = rankEntry(); if(!e.n) return;
-  for(const url of BROKERS){ try{ const api = await mqttConnect(url, () => {}); api.pub(RANK_T + RANKID, e, true); setTimeout(() => api.close(), 800); }catch(_){} } }, 3000); }
+  BROKERS.forEach(async url => { try{ const api = await mqttConnect(url, () => {}); api.pub(RANK_T + RANKID, e, true); setTimeout(() => api.close(), 1500); }catch(_){} }); }, 3000); }
+setInterval(() => { if(W && !document.hidden) rankPublish(); }, 300000); setTimeout(() => rankPublish(), 20000);
 let RANKTAB = 'dex';
-async function openRanking(){ ov('<div class="hd">🏆 포켓몬 랭킹판</div><div class="netMsg">📡 반 친구들 기록을 불러오는 중…</div>', () => {}); rankPublish(); const all = {}; let any = false;
-  await Promise.all(BROKERS.map(async url => { try{ const api = await mqttConnect(url, (t, o) => { if(o && t.startsWith(RANK_T)) { const id = t.slice(RANK_T.length); if(!all[id] || (all[id].ts || 0) < (o.ts || 0)) all[id] = o; } }); any = true; api.sub(RANK_T + '+'); await new Promise(r => setTimeout(r, 2200)); api.close(); }catch(_){} }));
-  all[RANKID] = rankEntry(); const list = Object.entries(all).filter(([, o]) => o && o.n && Date.now() - (o.ts || 0) < 45*864e5).map(([id, o]) => ({...o, me:id === RANKID, n:cleanTalk(String(o.n)).slice(0, 10)}));
+async function openRanking(){ ov('<div class="hd">🏆 포켓몬 랭킹판</div><div class="netMsg">📡 반 친구들 기록을 불러오는 중…</div>', () => {}); rankPublish(); const all = store.get('farmRankCache', {}) || {}; let any = false;
+  await Promise.all(BROKERS.map(async url => { try{ const api = await mqttConnect(url, (t, o) => { if(o && t.startsWith(RANK_T)) { const id = t.slice(RANK_T.length); if(!all[id] || (all[id].ts || 0) < (o.ts || 0)) all[id] = o; } }); any = true; api.sub(RANK_T + '+'); await new Promise(r => setTimeout(r, 2200)); api.close(); }catch(_){} }).map(p => Promise.race([p, new Promise(r => setTimeout(r, 4500))])));
+  try{ const keep = {}; for(const k in all) if(all[k] && all[k].n && Date.now() - (all[k].ts || 0) < 45*864e5 && k !== RANKID) keep[k] = all[k]; store.set('farmRankCache', keep); }catch(_){}
+  all[RANKID] = rankEntry(); const list = Object.entries(all).filter(([, o]) => o && o.n && Date.now() - (o.ts || 0) < 45*864e5).map(([id, o]) => ({...o, me:id === RANKID, n:(cleanTalk(String(o.n)) || '친구').slice(0, 10)}));
   const draw = () => { const key = {dex:o => o.dex*100 + o.rb, best:o => o.best ? o.best.lv*1000 + (o.best.rb ? 500 : 0) : 0, badge:o => o.bd*100 + (o.sp || []).length*10, rb:o => o.rb*100 + o.lg}[RANKTAB];
     const rows = list.slice().sort((a, b) => key(b) - key(a)).slice(0, 30), medal = i => ['🥇','🥈','🥉'][i] || (i + 1) + '';
     const cell = o => RANKTAB === 'dex' ? `📖 ${o.dex}종${o.rb ? ' · 🌈' + o.rb : ''}` : RANKTAB === 'best' ? (o.best && MONSP[o.best.sp] ? `${monImgHTML(o.best.sp, 34, o.best.rb)} ${esc(o.best.nm || MONSP[o.best.sp].n)} Lv.${o.best.lv}` : '-') : RANKTAB === 'badge' ? `🎖️ ${o.bd}/8 ${(o.sp || []).map(k => SPBALL[k] ? SPBALL[k].e : '').join('')}` : `🌈 ${o.rb}종 · 👑 ${o.lg}마리`;
