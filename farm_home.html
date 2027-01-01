@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<script src="px.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>2-1 행복 농장</title>
@@ -197,7 +198,7 @@
     <span class="chip hidden" id="qbar"></span>
     <span class="chip hidden" id="jailChip"></span>
   </div>
-  <div id="tr"><button class="ib" id="qrBtn" title="QR 코드">📱</button><button class="ib hidden" id="adminBtn" title="방장 메뉴">👮</button><button class="ib" id="helpBtn">❓</button><button class="ib" id="muteBtn">🔊</button><button class="ib" id="menuBtn">🚪</button></div>
+  <div id="tr"><button class="ib" id="qrBtn" title="QR 코드">📱</button><button class="ib hidden" id="adminBtn" title="방장 메뉴">👮</button><button class="ib" id="hubBtn" title="미니게임 · 공부">🎮</button><button class="ib" id="helpBtn">❓</button><button class="ib" id="muteBtn">🔊</button><button class="ib" id="menuBtn">🚪</button></div>
   <div id="goals"></div>
   <div id="hotbar"></div>
   <div id="joy"><div id="knob"></div></div>
@@ -215,13 +216,13 @@
   <div class="card hidden" id="invite" style="text-align:center;background:#fff3bf;font-weight:900;font-size:18px"></div>
   <h1>🌾 우리 반 행복 농장</h1>
   <div class="sub">농장 · 마을 · 산 · 동굴 · 바다! 친구들과 같이 살아요</div>
-  <div class="card"><h3>1️⃣ 내 캐릭터를 골라요</h3><div class="faces" id="faceList"></div></div>
-  <div class="card" style="text-align:center"><h3 style="text-align:left">2️⃣ 이름과 옷 색깔</h3>
-    <input id="nmIn" maxlength="8" placeholder="별명 (진짜 이름은 쓰지 않아요)">
-    <div class="cols" id="colList"></div>
+  <div class="card" style="text-align:center"><h3 style="text-align:left">1️⃣ 내 캐릭터</h3>
+    <div id="pxMe" style="display:flex;gap:14px;align-items:center;justify-content:center"></div>
+    <div class="row"><button class="btn y" id="pxEdit">✏️ 캐릭터 꾸미기</button><button class="btn b" id="hubBtn0">🎮 미니게임 · 📚 공부</button></div>
+    <div class="hidden"><div id="faceList"></div><input id="nmIn" maxlength="8"><div id="colList"></div></div>
   </div>
   <div class="card hidden" id="liveCard"><h3>🟢 지금 친구들이 놀고 있는 방</h3><div class="list" id="liveBox"></div></div>
-  <div class="card" style="text-align:center"><h3 style="text-align:left">3️⃣ 농장으로 출발!</h3>
+  <div class="card" style="text-align:center"><h3 style="text-align:left">2️⃣ 농장으로 출발!</h3>
     <div class="big">
       <button class="btn g" id="soloBtn">🌱 혼자 농사짓기</button>
       <button class="btn b" id="hostBtn">📡 방 만들기</button>
@@ -257,14 +258,13 @@
 
 <script>
 /* ================= 기본 ================= */
-const AVA = [['🐶','강아지','#ffd6a5'],['🐱','고양이','#fdffb6'],['🐰','토끼','#ffc6ff'],['🐻','곰돌이','#e4c1a1'],['🐼','판다','#e9ecef'],['🦊','여우','#ffadad'],['🐯','호랑이','#ffe5a0'],['🐸','개구리','#caffbf'],['🐵','원숭이','#f1d3b3'],['🐧','펭귄','#a0c4ff'],['🐨','코알라','#d8e2dc'],['🐹','햄스터','#ffe8d6']];
-const FACE_SRCS = AVA.map(([e, , bg]) => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = bg; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.font = '88px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 70); return c.toDataURL(); }); // 아이들 사진은 넣지 않음
+const FACE_SRCS = HFPX.faceSrcs(); // 아이 사진 대신 픽셀 캐릭터
 const HOEURI = "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cpath%20d%3D%27M8%2060%20L44%2014%27%20stroke%3D%27%236b4423%27%20stroke-width%3D%279%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M8%2060%20L44%2014%27%20stroke%3D%27%23c98a4b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M40%2010%20L52%2010%20L52%2016%20L42%2018%20Z%27%20fill%3D%27%2378909c%27/%3E%3Cpath%20d%3D%27M46%2014%20L60%2014%20L62%2040%20L44%2040%20Z%27%20fill%3D%27%23b0bec5%27%20stroke%3D%27%23455a64%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27/%3E%3Cpath%20d%3D%27M47%2036%20L60%2036%27%20stroke%3D%27%23eceff1%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E", HOEH = `<img class="ic" src="${HOEURI}" alt="괭이">`, HOEIM = new Image(); HOEIM.src = HOEURI;
 const $ = id => document.getElementById(id);
 const store = { get(k,d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k,v){ try{ v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 const faces = FACE_SRCS.map(s => { const im = new Image(); im.src = s; return im; });
-let names = AVA.map(a => a[1]);
+let names = HFPX.names();
 const rnd = (a,b) => a + Math.random()*(b-a), ri = (a,b) => Math.floor(rnd(a, b+1)), pick = a => a[Math.floor(Math.random()*a.length)];
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -560,7 +560,7 @@ if(!(ME.hp > 0) || ME.hp > MAXHP) ME.hp = MAXHP; if(!(ME.en >= 0) || ME.en > MAX
 Object.defineProperty(P, 'hp', {get(){ return ME.hp; }, set(v){ ME.hp = clamp(Math.round(v), 0, MAXHP); }});
 Object.defineProperty(P, 'en', {get(){ return ME.en; }, set(v){ ME.en = clamp(Math.round(v), 0, MAXEN); }});
 function useEn(n){ if(P.en < n){ msg(pick(['😩 기력이 없어요… 🎒 가방에서 음식을 먹거나 잠을 자요', '😴 너무 힘들어요! 맛있는 걸 먹으면 기운이 날 거예요 🍙']), 2200); SND.no(); return false; } P.en -= n; renderHP(); return true; }
-const look = () => ({rd:P.ride || '', n:SET.name || names[SET.face], f:SET.face, c:SET.color, h:ME.hat ? (HATS.find(h => h.k === ME.hat) || {}).e || '' : '', pt:ME.pet && ME.pet.fol && !P.jail ? [ME.pet.e, petStage()] : 0, mo:activeMon() && !P.jail ? [activeMon().sp, activeMon().lv, activeMon().rb || 0] : 0});
+const look = () => ({rd:P.ride || '', n:SET.name || names[SET.face], f:SET.face, px:(HFPX.load() || {}).cfg, c:SET.color, h:ME.hat ? (HATS.find(h => h.k === ME.hat) || {}).e || '' : '', pt:ME.pet && ME.pet.fol && !P.jail ? [ME.pet.e, petStage()] : 0, mo:activeMon() && !P.jail ? [activeMon().sp, activeMon().lv, activeMon().rb || 0] : 0});
 function addInv(k, n){ ME.inv[k] = (ME.inv[k] || 0) + n; if(ME.inv[k] <= 0) delete ME.inv[k]; saveMe(); renderBar(); }
 function gainItem(k, n, bonus=0){ const out = {}; if(!ITEM[k] || !ITEM[k].q){ addInv(k, n); out[k] = n; return out; } for(let q = 0; q < n; q++){ const st = rollQ(bonus), kk = st === 1 ? k : k + '@' + st; addInv(kk, 1); out[kk] = (out[kk] || 0) + 1; } return out; }
 function giveText(o){ return Object.entries(o).map(([k, n]) => `${ITEM[k].e}${starOf(k) > 1 ? '★'.repeat(starOf(k)) : ''}${n > 1 ? '×' + n : ''}`).join(' '); }
@@ -1828,7 +1828,7 @@ setInterval(() => { const now = performance.now(); for(const k in PEERS) if(now 
 
 /* ================= 열린 방 목록 ================= */
 const NET_NS = 'jhgames/farmhome/', ROOMS_T = NET_NS + 'rooms/';
-function advertise(){ clearInterval(advertise.iv); const go = () => { if(NF.role !== 'host' || !NF.mq) return; NF.mq.pub(ROOMS_T + NF.code, {code:NF.code, n:look().n, f:SET.face, c:Object.keys(PEERS).length + 1, d:W ? W.day : 1, ts:Date.now()}, true); };
+function advertise(){ clearInterval(advertise.iv); const go = () => { if(NF.role !== 'host' || !NF.mq) return; NF.mq.pub(ROOMS_T + NF.code, {code:NF.code, n:look().n, f:SET.face, px:(HFPX.load() || {}).cfg, c:Object.keys(PEERS).length + 1, d:W ? W.day : 1, ts:Date.now()}, true); };
   go(); advertise.iv = setInterval(go, 10000); }
 function unadvertise(){ clearInterval(advertise.iv); try{ if(NF.mq && NF.code) NF.mq.pub(ROOMS_T + NF.code, null, true); }catch(e){} }
 let RL = null;
@@ -1838,7 +1838,7 @@ async function roomList(){ if(RL) RL.conns.forEach(c => { try{ c.close(); }catch
     $('rlRe').onclick = () => roomList(); $('rlCode').onclick = () => { rlStop(); joinDialog(); }; $('rlX').onclick = () => { rlStop(); netClose(); }; });
   const tmp = 'r' + Math.random().toString(36).slice(2, 9);
   const draw = () => { if(RL !== my || !$('rlBox')) return; const live = Object.values(my.rooms).filter(r => my.alive[r.code]);
-    const html = live.length ? live.sort((a, b) => b.ts - a.ts).map(r => `<div class="it"><div class="e"><img src="${FACE_SRCS[r.f] || FACE_SRCS[0]}" style="width:44px;height:44px;object-fit:contain"></div><div class="n">${esc(r.n)}의 농장<small>📡 코드 ${r.code} · 👧 ${r.c}명 · 🌅 ${r.d}일째</small></div><button class="btn g" data-room="${r.code}" data-b="${r.b}">🌾 들어가기</button></div>`).join('')
+    const html = live.length ? live.sort((a, b) => b.ts - a.ts).map(r => `<div class="it"><div class="e"><img src="${r.px ? HFPX.faceSrc(r.px) : (FACE_SRCS[r.f] || FACE_SRCS[0])}" style="width:44px;height:44px;object-fit:contain"></div><div class="n">${esc(r.n)}의 농장<small>📡 코드 ${r.code} · 👧 ${r.c}명 · 🌅 ${r.d}일째</small></div><button class="btn g" data-room="${r.code}" data-b="${r.b}">🌾 들어가기</button></div>`).join('')
       : `<div class="netMsg">${my.done ? '아직 열린 방이 없어요 😢<br>친구가 📡 방 만들기를 했는지 확인하고 🔄 다시 찾기를 눌러요' : '🔍 열린 방을 찾는 중…'}</div>`; if(my.html === html) return; my.html = html; $('rlBox').innerHTML = html;
     $('rlBox').querySelectorAll('[data-room]').forEach(b => b.onclick = () => { const code = b.dataset.room, bi = +b.dataset.b; rlStop(); joinDialog(`📡 ${code}번 방에 들어가는 중…`); $('codeIn').value = code; $('jGo').disabled = true; joinRoom(code, bi); }); };
   await Promise.all(BROKERS.map(async (url, bi) => { let api; try{ api = await mqttConnect(url, (topic, o) => {
@@ -1851,9 +1851,9 @@ const KICK = {id:{}, n:{}, t:{}}; let KICKED_ME = null, LW = null;
 async function lobbyStart(){ if(LW || NF.role) return; const my = LW = {rooms:{}, alive:{}, conns:[], subd:{}}, tmp = 'l' + Math.random().toString(36).slice(2, 9);
   const ping = (api, code) => { try{ api.pub(`${NET_NS}${code}/h`, {f:tmp, m:{t:'ping'}}); }catch(e){} };
   const draw = () => { if(LW !== my) return; const now = Date.now(), live = Object.values(my.rooms).filter(r => now - (my.alive[r.code] || 0) < 25000).sort((a, b) => b.c - a.c || b.ts - a.ts), card = $('liveCard');
-    card.classList.toggle('hidden', !live.length); const html = live.map(r => `<div class="it"><div class="e"><img src="${FACE_SRCS[r.f] || FACE_SRCS[0]}" style="width:44px;height:44px;object-fit:contain"></div><div class="n">${esc(r.n)}의 농장<small>👧 ${r.c}명 놀고 있어요 · 🌅 ${r.d}일째</small></div><button class="btn g" data-lv="${r.code}" data-b="${r.b}">🌾 들어가기</button></div>`).join('');
+    card.classList.toggle('hidden', !live.length); const html = live.map(r => `<div class="it"><div class="e"><img src="${r.px ? HFPX.faceSrc(r.px) : (FACE_SRCS[r.f] || FACE_SRCS[0])}" style="width:44px;height:44px;object-fit:contain"></div><div class="n">${esc(r.n)}의 농장<small>👧 ${r.c}명 놀고 있어요 · 🌅 ${r.d}일째</small></div><button class="btn g" data-lv="${r.code}" data-b="${r.b}">🌾 들어가기</button></div>`).join('');
     if(my.html === html) return; my.html = html; $('liveBox').innerHTML = html;
-    $('liveBox').querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { const code = b.dataset.lv, bi = +b.dataset.b; ac(); saveSet(); lobbyStop(); joinDialog(`📡 ${esc(my.rooms[code] ? my.rooms[code].n : code)}의 농장에 들어가는 중…`); $('codeIn').value = code; $('jGo').disabled = true; joinRoom(code, bi); }); };
+    $('liveBox').querySelectorAll('[data-lv]').forEach(b => b.onclick = () => needMe(() => { const code = b.dataset.lv, bi = +b.dataset.b; ac(); saveSet(); lobbyStop(); joinDialog(`📡 ${esc(my.rooms[code] ? my.rooms[code].n : code)}의 농장에 들어가는 중…`); $('codeIn').value = code; $('jGo').disabled = true; joinRoom(code, bi); })); };
   await Promise.all(BROKERS.map(async (url, bi) => { let api; try{ api = await mqttConnect(url, (topic, o) => { if(LW !== my) return;
       if(topic.startsWith(ROOMS_T)){ const code = topic.slice(ROOMS_T.length); if(!o){ delete my.rooms[code]; draw(); return; } if(!/^\d{4}$/.test(code) || Math.abs(Date.now() - (o.ts || 0)) > 3600e3) return;
         const old = my.rooms[code]; if(old && old.ts > o.ts) return; my.rooms[code] = {...o, code, b:old ? old.b : bi}; if(!my.subd[code + '_' + bi]){ my.subd[code + '_' + bi] = 1; api.sub(`${NET_NS}${code}/a`); } ping(api, code); draw(); }
@@ -1866,8 +1866,10 @@ setTimeout(() => { if(!$('setup').classList.contains('hidden') && !NF.role) lobb
 function rlStop(){ if(RL){ RL.conns.forEach(c => { try{ c.close(); }catch(e){} }); RL = null; } }
 
 /* ================= 시작 화면 ================= */
-function saveSet(){ SET.name = ($('nmIn').value || '').trim().slice(0, 8); store.set('farmSet', SET); }
-function renderSetup(){ $('faceList').innerHTML = ''; faces.forEach((im, i) => { const b = document.createElement('button'); if(i === SET.face) b.className = 'on'; b.innerHTML = `<img src="${FACE_SRCS[i]}">${esc(names[i])}`; b.onclick = () => { SET.face = i; SND.click(); renderSetup(); }; $('faceList').appendChild(b); });
+function saveSet(){ const me = HFPX.load(); SET.name = me ? me.name : (($('nmIn').value || '').trim().slice(0, 8)); store.set('farmSet', SET); }
+function renderSetup(){ const me = HFPX.load(); if(me){ SET.name = me.name; SET.color = ['#ff595e','#ff924c','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff85c0','#f8f9fa','#343a40'][me.cfg.top]; }
+  if($('pxMe')) $('pxMe').innerHTML = me ? `<img class="px" src="${HFPX.bodySrc(me.cfg, 6)}" style="width:72px;height:117px"><div style="font-size:24px;text-align:left">${esc(me.name)}<div style="font-size:14px;opacity:.7">내 캐릭터예요!</div></div>` : '<div class="netMsg">먼저 ✏️ 캐릭터를 만들어요!</div>';
+  $('faceList').innerHTML = ''; faces.forEach((im, i) => { const b = document.createElement('button'); if(i === SET.face) b.className = 'on'; b.innerHTML = `<img src="${FACE_SRCS[i]}">${esc(names[i])}`; b.onclick = () => { SET.face = i; SND.click(); renderSetup(); }; $('faceList').appendChild(b); });
   $('colList').innerHTML = COLORS.map(c => `<button style="background:${c}" class="${c === SET.color ? 'on' : ''}" data-c="${c}"></button>`).join(''); $('colList').querySelectorAll('button').forEach(b => b.onclick = () => { SET.color = b.dataset.c; SND.click(); renderSetup(); });
   $('nmIn').value = SET.name || ''; $('nmIn').placeholder = names[SET.face];
   $('segDay').querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v === CFG.day); b.onclick = () => { CFG.day = +b.dataset.v; store.set('farmCfg', CFG); SND.click(); renderSetup(); }; }); }
@@ -1877,9 +1879,30 @@ function enterGame(){ P.ride = ''; setTimeout(renderRideBtn, 50); setTimeout(() 
   msg(NF.role === 'client' ? '🌾 친구 농장에 도착했어요!' : `🌾 ${W.day}일째 농장이에요! 흙밭을 ${HOEH} 괭이로 갈아 봐요`, 2800); }
 function quitToTitle(why){ if(NF.role){ leaveRoom(why); return; } saveWorld(); $('hud').classList.add('hidden'); $('setup').classList.remove('hidden'); $('sleepBar').classList.add('hidden'); closeOv(); renderSetup();
   if(why) netDialog(`<div class="hd">📡</div><div class="netMsg" style="font-size:18px">${esc(why)}</div><div class="row"><button class="btn y" id="nOk">확인</button></div>`, () => $('nOk').onclick = netClose); }
-$('soloBtn').onclick = () => { ac(); saveSet(); netReset(); loadWorld(); enterGame(); };
-$('hostBtn').onclick = hostRoom;
-$('joinBtn').onclick = () => { ac(); saveSet(); if(INVITE.length === 4){ joinDialog(); $('codeIn').value = INVITE; $('jGo').click(); } else roomList(); };
+const HUB = [['bounce','🏀','얼굴 공튀기기'],['soccer','⚽','얼굴 축구'],['dressup','👗','친구 꾸미기'],['feed','🍗','친구 밥 먹이기'],['adventure','🗺️','친구 구출 대모험'],['merge','🧬','친구 합치기 대모험'],
+  ['bomb','💦','물풍선 대작전'],['horse','🐴','친구 말 레이스'],['land','🚩','우리나라 땅따먹기'],['td','🏰','왕국 디펜스'],['pets','🐶','멍냥이 구조대'],['tung','🪵','퉁퉁퉁 도망치기'],
+  ['hide','🦎','카멜레온 숨바꼭질 3D'],['monkey','🐒','산타 원숭이 댄스'],['telemole','🔨','텔레토비 두더지 잡기']];
+function openHub(){ const inGame = !$('hud').classList.contains('hidden');
+  const card = (f, e, n) => `<button class="btn" data-go="${f}" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:118px;padding:8px 6px"><span style="font-size:30px">${e}</span><span style="font-size:14px">${n}</span></button>`;
+  ov(`<div class="hd">🎮 놀이터 · 📚 공부방</div>
+    <div class="netMsg" style="text-align:left;font-weight:900">📚 공부하고 몬스터볼 받기</div><div class="row" style="flex-wrap:wrap;justify-content:center">
+      ${inGame ? '<button class="btn g" id="hubStudy" style="font-size:17px">✏️ 구구단 · 덧셈 · 국어</button>' : '<div class="netMsg">✏️ 구구단·덧셈·국어 공부는 농장 마을의 준호쌤에게 가면 할 수 있어요</div>'}${card('mensa_fixed', '🧠', '두뇌 퍼즐')}</div>
+    <div class="netMsg" style="text-align:left;font-weight:900;margin-top:8px">🎮 미니게임</div>
+    <div class="row" style="flex-wrap:wrap;justify-content:center;gap:6px">${HUB.map(h => card(...h)).join('')}</div>
+    <div class="netMsg" style="font-size:12px">게임은 정해진 시간만! ⏰ 다 놀면 🏡 농장으로 버튼을 눌러 돌아와요</div>
+    <div class="row"><button class="btn y" id="hubX">닫기</button></div>`, () => {
+    $('hubX').onclick = closeOv; if($('hubStudy')) $('hubStudy').onclick = () => { closeOv(); openStudy(); };
+    $('ov').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const go = () => { try{ if(W && isHostLike()) saveWorld(); saveMe(); }catch(e){}
+      if(NF.role){ if(NF.role === 'host'){ lnSend({t:'close'}); unadvertise(); } pubP({t:'bye'}); } setTimeout(() => location.href = b.dataset.go + '.html', 150); };
+      if(NF.role) netDialog(`<div class="hd">🎮</div><div class="netMsg">게임하러 가면 지금 방에서 나가요.${NF.role === 'host' ? ' (방장이 나가면 친구들도 나가져요)' : ''} 갈까요?</div><div class="row"><button class="btn g" id="hgY">갈래요</button><button class="btn" id="hgN">취소</button></div>`, () => { $('hgY').onclick = go; $('hgN').onclick = netClose; });
+      else go(); }); }); }
+$('hubBtn').onclick = openHub;
+const needMe = go => { if(HFPX.load()) return go(); HFPX.editor(() => { renderSetup(); go(); }); };
+$('pxEdit').onclick = () => HFPX.editor(() => { renderSetup(); }, {cancel:1}); $('hubBtn0').onclick = () => openHub();
+setTimeout(() => { if(!HFPX.load() && !$('setup').classList.contains('hidden')) HFPX.editor(() => renderSetup()); }, 700);
+$('soloBtn').onclick = () => needMe(() => { ac(); saveSet(); netReset(); loadWorld(); enterGame(); });
+$('hostBtn').onclick = () => needMe(hostRoom);
+$('joinBtn').onclick = () => needMe(() => { ac(); saveSet(); if(INVITE.length === 4){ joinDialog(); $('codeIn').value = INVITE; $('jGo').click(); } else roomList(); });
 $('resetBtn').onclick = () => netDialog(`<div class="hd">🗑️ 농장을 처음부터?</div><div class="netMsg">이 태블릿의 밭 · 건물 · 날짜 · 목표가 처음으로 돌아가요. (가방과 돈은 그대로예요)</div><div class="row"><button class="btn r" id="rY">처음부터</button><button class="btn" id="rN">취소</button></div>`, () => {
   $('rY').onclick = () => { store.set('farmWorld', null); W = null; W_OWN = false; netClose(); msg('🌱 새 농장이 준비됐어요!', 1800); }; $('rN').onclick = netClose; });
 faces.forEach(im => im.addEventListener('load', () => { if(!$('setup').classList.contains('hidden')) renderSetup(); }));
@@ -1944,6 +1967,12 @@ function drawJunhoRB(g, X, Y, d, mv, now){ const hue = (now/8) % 360; // 🌈 �
   g.save(); g.shadowColor = `hsl(${hue},100%,65%)`; g.shadowBlur = 14; g.drawImage(JRB, X - 40, Y - 84, 80, 90); g.restore(); }
 const junhoImg = s => `<img class="jGlow rbw" src="${JUNHO_FACE}" style="width:${s}px;height:${s}px;border-radius:50%;vertical-align:middle" alt="준호쌤">`;
 function drawChar(g, X, Y, d, mv, t, L, sw, now){ const step = mv ? Math.sin(t*13) : 0, bob = mv ? Math.abs(Math.cos(t*13))*1.6 : Math.sin(now/600)*.5;
+  if(L.px && !L.junho && !L.emo){ const s = 1.7, fr = mv ? (Math.sin(t*13) > 0 ? 1 : 2) : 0, x0 = X - 8*s, y0 = Y - 24*s - (mv ? Math.abs(Math.cos(t*13))*1.2 : 0), c = HFPX.fix(L.px);
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(X, Y, 10, 3.5, 0, 0, 7); g.fill(); HFPX.draw(g, c, x0, y0, s, fr);
+    if(d === 3){ g.fillStyle = ['#2b2b2b', '#6b4226', '#b5762f', '#e8c15a', '#d9534f', '#8e6bd6', '#4d96ff'][c.hc]; g.fillRect(x0 + 4*s, y0 + 3*s, 8*s, 7*s); }
+    const hy = y0 + 6*s; if(L.h) emo(g, L.h, X, y0 - 4, 15);
+    if(sw && TOOL_E[sw.k]){ const sp = clamp((now - sw.t0)/300, 0, 1); if(sp < 1){ const [dx, dy] = DIRS[d], a = (dx || (dy ? 0 : 1)) >= 0 ? 1 : -1; g.save(); g.translate(X + dx*12 + (dy ? 9 : 0), y0 + 16*s + dy*8); g.rotate(a*(-1.2 + sp*1.9)); if(sw.k === 'hoe' && HOEIM.complete) g.drawImage(HOEIM, -9, -17, 18, 18); else emo(g, TOOL_E[sw.k], 0, -8, 15); g.restore(); } }
+    return; }
   g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(X, Y, 9, 3.5, 0, 0, 7); g.fill();
   g.fillStyle = L.emo ? '#5a4a3a' : '#3b4a6b'; g.fillRect(X - 5.5, Y - 9 - Math.max(0, step)*2.5, 4.5, 8); g.fillRect(X + 1, Y - 9 - Math.max(0, -step)*2.5, 4.5, 8);
   g.fillStyle = '#5a3825'; g.fillRect(X - 6, Y - 2.5 - Math.max(0, step)*2.5, 5.5, 3); g.fillRect(X + .5, Y - 2.5 - Math.max(0, -step)*2.5, 5.5, 3);

@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script src="px.js" data-ns="hf:"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>멍냥이 구조대</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#ffe9d6;color:#4a2f22;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  button{font:inherit;cursor:pointer}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#f6d7bd}
+  #cv{touch-action:none;display:block;box-shadow:0 8px 30px rgba(120,60,20,.25)}
+  #top{position:fixed;top:8px;left:8px;right:8px;display:flex;align-items:center;gap:6px;z-index:5;pointer-events:none}
+  #top > *{pointer-events:auto}
+  .chip{background:rgba(255,255,255,.92);border-radius:999px;padding:7px 13px;font-weight:900;font-size:15px;box-shadow:0 3px 0 rgba(120,60,20,.2);white-space:nowrap}
+  #top .sp{flex:1}
+  .ib{border:0;border-radius:999px;background:#fff;padding:7px 12px;font-weight:900;font-size:15px;box-shadow:0 3px 0 rgba(120,60,20,.2);color:#6b3e26;white-space:nowrap}
+  #bottom{position:fixed;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;z-index:5;padding:0 8px;pointer-events:none}
+  #bottom > *{pointer-events:auto}
+  .bb{border:0;border-radius:18px;padding:10px 14px;min-width:84px;font-weight:900;font-size:14px;background:#fff;color:#6b3e26;box-shadow:0 4px 0 rgba(120,60,20,.25);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .bb .e{font-size:28px;line-height:1.1}
+  .bb.y{background:#ffcf33;color:#4a3200}
+  .bb.on{background:#ffd9a8;outline:3px solid #ff9f1c}
+  .bb:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(120,60,20,.25)}
+  .bb:disabled{opacity:.45}
+  #msg{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:rgba(74,47,34,.82);color:#fff;font-weight:800;font-size:15px;padding:8px 16px;border-radius:999px;z-index:6;pointer-events:none;text-align:center;max-width:92vw}
+  /* 패널 */
+  #panel{position:fixed;right:10px;top:58px;width:290px;max-height:calc(100% - 150px);overflow-y:auto;background:#fff;border-radius:22px;padding:14px;z-index:7;box-shadow:0 8px 24px rgba(120,60,20,.25);touch-action:pan-y}
+  #panel .pn{display:flex;align-items:center;gap:10px}
+  #panel .pn canvas{width:84px;height:84px;background:#fff4e6;border-radius:16px}
+  #panel h3{font-size:20px}
+  #panel .kind{font-size:13px;color:#a0705a;font-weight:700}
+  .bar{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:13px;font-weight:800}
+  .bar .lb{width:62px}
+  .bar .tr{flex:1;height:14px;background:#f1e3d6;border-radius:999px;overflow:hidden}
+  .bar .fl{height:100%;border-radius:999px}
+  .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .acts button{border:0;border-radius:14px;background:#fff1e0;padding:8px 2px;font-weight:900;font-size:12px;color:#6b3e26;display:flex;flex-direction:column;align-items:center}
+  .acts button .e{font-size:24px}
+  .x{position:absolute;top:8px;right:10px;border:0;background:#f1e3d6;border-radius:50%;width:30px;height:30px;font-weight:900}
+  /* 모달 */
+  .modal{position:fixed;inset:0;z-index:20;background:rgba(74,47,34,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+  .card{background:#fffaf4;border-radius:24px;padding:18px;width:100%;max-width:560px;max-height:100%;overflow-y:auto;text-align:center;position:relative;touch-action:pan-y}
+  .card h2{font-size:24px;margin-bottom:6px}
+  .card p{line-height:1.6;font-size:15px}
+  .card .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .btn{border:0;border-radius:999px;padding:12px 22px;font-weight:900;font-size:17px;background:#ffcf33;color:#4a3200;box-shadow:0 4px 0 #c99a00}
+  .btn.w{background:#fff;color:#6b3e26;box-shadow:0 4px 0 #e1c3a8}
+  .btn.r{background:#ff8fa3;color:#fff;box-shadow:0 4px 0 #d9637a}
+  .btn.g{background:#7bd88f;color:#fff;box-shadow:0 4px 0 #4caf68}
+  .btn:disabled{opacity:.5}
+  input.name{font:inherit;font-size:22px;font-weight:900;text-align:center;border:3px solid #ffcf33;border-radius:16px;padding:8px;width:220px;margin-top:8px}
+  .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .chips button{border:0;border-radius:999px;background:#fff1e0;padding:6px 12px;font-weight:800}
+  .tabs{display:flex;gap:6px;justify-content:center;margin:8px 0}
+  .tabs button{border:0;border-radius:999px;padding:8px 14px;font-weight:900;background:#f1e3d6;color:#6b3e26}
+  .tabs button.on{background:#ff9f1c;color:#fff}
+  .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
+  .al{background:#fff;border-radius:16px;padding:8px;box-shadow:0 3px 0 #f1e3d6}
+  .al canvas{width:100%;aspect-ratio:1;background:#fff4e6;border-radius:12px}
+  .al b{display:block;font-size:15px}
+  .al span{font-size:12px;color:#a0705a;font-weight:700;line-height:1.4;display:block}
+  .shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+  .sg{border:0;border-radius:16px;background:#fff;padding:10px 4px;box-shadow:0 3px 0 #f1e3d6;font-weight:900;color:#6b3e26}
+  .sg .e{font-size:34px;display:block}
+  .sg.own{background:#e9f9ec}
+  .sg.on{outline:3px solid #ff9f1c}
+  .cust{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border-radius:18px;padding:10px;margin:8px 0}
+  .cust img{width:70px;height:70px;object-fit:contain;flex-shrink:0}
+  .need{font-size:13px;font-weight:800;color:#d9480f;margin-top:6px;line-height:1.5}
+  #title{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#ffd6a5,#ffadad 50%,#bde0fe);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+  #title h1{font-size:clamp(38px,9vw,74px);font-weight:900;color:#fff;text-shadow:0 5px 0 #d9637a}
+  #title p{font-size:17px;font-weight:800;margin:10px 0 16px;color:#6b3e26;line-height:1.6}
+  #title canvas{width:min(560px,92vw);height:auto}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<div id="top">
+  <a class="ib" href="farm_home.html">🏠</a>
+  <span class="chip" id="coinChip">🪙 0</span>
+  <span class="chip" id="repChip">⭐ 0</span>
+  <span class="chip" id="placeChip">🏠 우리집</span>
+  <span class="sp"></span>
+  <button class="ib" id="muteBtn">🔊</button>
+</div>
+<div id="msg" class="hidden"></div>
+<div id="bottom"></div>
+<div id="panel" class="hidden"></div>
+<div id="modal" class="modal hidden"><div class="card" id="modalCard"></div></div>
+
+<div id="title">
+  <h1>🐶 멍냥이 구조대 🐱</h1>
+  <canvas id="titleCv" width="560" height="220"></canvas>
+  <p>산에서 길 잃은 강아지·고양이·토끼를 구해 주세요!<br>깨끗이 씻기고, 맛있는 밥 주고, 산책도 하고 🦮<br>사랑으로 키운 다음, 좋은 가족을 찾아 주세요 💝</p>
+  <button class="btn" id="startBtn" style="font-size:22px;padding:14px 40px">구조대 출동!</button>
+  <a class="btn w" href="farm_home.html" style="margin-top:12px;text-decoration:none;font-size:15px">🏡 농장으로</a>
+</div>
+
+<script>
+const FACE_SRCS = HFPX.faceSrcs();
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+                set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+let names = store.get('fbNames', []); if(!Array.isArray(names)) names = [];
+names = FACE_SRCS.map((_,i)=> HFPX.names()[i] || '친구 '+(i+1));
+const faces = FACE_SRCS.map(s => { const im = new Image(); im.src = s; return im; });
+const rnd = (a,b) => a + Math.random()*(b-a), pick = a => a[Math.floor(Math.random()*a.length)], clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+/* ================= 사운드 ================= */
+let actx = null, muted = store.get('petMuted', false);
+function ac(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){} return actx; }
+function tone(f,dur=.1,type='sine',vol=.08,slide=0,delay=0){ if(muted || !ac()) return;
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime+delay; o.type = type; o.frequency.setValueAtTime(f,t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+dur); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+.02); }
+function noise(dur=.15, vol=.15, freq=1200, delay=0, type='bandpass'){ if(muted || !ac()) return;
+  const len = actx.sampleRate*dur|0, buf = actx.createBuffer(1,len,actx.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.sin(Math.PI*i/len);
+  const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); f.type = type; f.frequency.value = freq; g.gain.value = vol;
+  s.buffer = buf; s.connect(f).connect(g).connect(actx.destination); s.start(actx.currentTime + delay); }
+const SND = {
+  woof: () => { tone(420,.09,'square',.07,-150); tone(380,.12,'square',.07,-160,.16); },
+  meow: () => { tone(700,.35,'sawtooth',.04,500); tone(1200,.3,'sine',.03,-500,.12); },
+  squeak: () => { tone(1500,.07,'sine',.07,400); tone(1700,.07,'sine',.06,300,.1); },
+  happy: () => [659,784,988,1319].forEach((f,i)=>tone(f,.12,'triangle',.08,0,i*.07)),
+  coin: () => { tone(988,.07,'square',.05); tone(1319,.12,'square',.05,0,.07); },
+  bubble: () => tone(rnd(500,900),.06,'sine',.05,600), splash: () => noise(.3,.18,700), rub: () => noise(.08,.06,2500),
+  chomp: () => { noise(.06,.12,500,0,'lowpass'); noise(.06,.12,500,.18,'lowpass'); }, bell: () => [1319,1047].forEach((f,i)=>tone(f,.4,'sine',.08,0,i*.25)),
+  click: () => tone(900,.05,'sine',.05,300), bush: () => noise(.2,.12,1800), sad: () => tone(500,.4,'triangle',.06,-200),
+  win: () => [523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.15,'square',.05,0,i*.1)), poop: () => tone(200,.15,'square',.06,-100),
+};
+function petSound(p){ ({dog:SND.woof, cat:SND.meow, rabbit:SND.squeak})[p.kind](); }
+function setMute(m){ muted = m; store.set('petMuted', m); $('muteBtn').textContent = m ? '🔇' : '🔊'; }
+$('muteBtn').onclick = () => setMute(!muted); setMute(muted);
+
+/* ================= 데이터 ================= */
+const KINDS = {
+  dog:    { name:'강아지', furs:['#c68642','#8d5524','#f1d3a1','#ffffff','#3b2a20','#d9a066'], ears:['floppy','pointy'], tail:'wag', names:['초코','콩이','보리','해피','뭉치','두부','몽이','바둑이','흰둥이','코코'],
+            say:['멍멍!','왈!','헥헥','멍!'], love:'meat', hate:'carrotNo' },
+  cat:    { name:'고양이', furs:['#f4a261','#ffffff','#2b2b2b','#9e9e9e','#e9c46a','#c08552'], ears:['cat'], tail:'long', names:['나비','치즈','까미','모모','루루','레오','야옹이','호두','구름'],
+            say:['야옹~','냐앙','미야옹','골골골'], love:'fish' },
+  rabbit: { name:'토끼', furs:['#ffffff','#e5d3c0','#bfa58a','#6d5847'], ears:['bunny'], tail:'puff', names:['토토','솜이','당근이','꼬미','깡총이','하양이'],
+            say:['찍찍!','깡총!','(코 실룩)'], love:'carrot' },
+};
+const FOODS = [
+  {id:'kibble', e:'🥣', name:'사료', fill:28}, {id:'meat', e:'🍖', name:'고기', fill:32}, {id:'fish', e:'🐟', name:'생선', fill:30},
+  {id:'carrot', e:'🥕', name:'당근', fill:26}, {id:'milk', e:'🥛', name:'우유', fill:18}, {id:'treat', e:'🍪', name:'간식', fill:10},
+];
+const TASTE = { dog:{meat:'love', kibble:'ok', fish:'ok', milk:'ok', treat:'love', carrot:'meh'},
+                cat:{fish:'love', kibble:'ok', milk:'meh', meat:'ok', treat:'love', carrot:'no'},
+                rabbit:{carrot:'love', kibble:'ok', milk:'meh', treat:'love', meat:'no', fish:'no'} };
+const ACCS = [
+  {id:'ribbon', e:'🎀', name:'리본', cost:10}, {id:'flower', e:'🌸', name:'꽃', cost:10}, {id:'scarf', e:'🧣', name:'목도리', cost:15},
+  {id:'hat', e:'👒', name:'밀짚모자', cost:20}, {id:'glasses', e:'🕶️', name:'선글라스', cost:20}, {id:'magic', e:'🎩', name:'마술모자', cost:30},
+  {id:'cap', e:'🧢', name:'모자', cost:20}, {id:'crown', e:'👑', name:'왕관', cost:50},
+];
+const FAMILIES = [
+  ['마당이 넓은 주택에 사는 가족','매일 아침 같이 뛰어놀고 싶어요!'], ['할머니와 손녀','조용히 함께 낮잠 잘 친구가 필요해요'],
+  ['쌍둥이 형제네 가족','우리 둘이랑 신나게 놀아 줄 친구를 찾아요!'], ['동물을 사랑하는 수의사 선생님','건강하게 잘 돌봐 줄게요'],
+  ['꽃집을 하는 이웃집 언니','가게에서 손님들을 반겨 줄 친구가 있으면 좋겠어요'], ['책을 좋아하는 작가 아저씨','글 쓸 때 옆에 있어 줄 친구가 필요해요'],
+  ['캠핑을 좋아하는 가족','주말마다 같이 산과 바다에 가요!'], ['막 이사 온 신혼부부','첫 가족이 되어 줄 친구를 찾고 있어요'],
+  ['농장에서 사는 가족','넓은 풀밭에서 마음껏 뛰어놀 수 있어요'], ['피아노 선생님','음악을 같이 들어 줄 친구가 필요해요'],
+];
+let S = store.get('petSave', null);
+if(!S || !Array.isArray(S.pets)) S = { coins:20, rep:0, pets:[], adopted:[], owned:[], rescued:0, nextId:1, last:Date.now(), seen:false };
+function save(){ S.last = Date.now(); store.set('petSave', S); refreshTop(); }
+function cap(){ return Math.min(8, 4 + Math.floor(S.rep/2)); }
+function refreshTop(){ $('coinChip').textContent = `🪙 ${S.coins}`; $('repChip').textContent = `⭐ 입양 ${S.rep}`; }
+function newPet(){
+  const kind = Math.random() < .45 ? 'dog' : Math.random() < .75 ? 'cat' : 'rabbit', K = KINDS[kind];
+  const p = { id:S.nextId++, face: Math.floor(Math.random()*FACE_SRCS.length), kind, fur: pick(K.furs), ear: pick(K.ears), name:'',
+    hunger:25, clean:5, happy:30, love:0, acc:null, wet:0, spots: Math.random() < .4, born: Date.now() };
+  p.dirt = makeDirt(14); return p;
+}
+function makeDirt(n){ const d = []; for(let i=0;i<n;i++) d.push({x:rnd(-.42,.42), y:rnd(-.3,1.05), r:rnd(.07,.14), a:1}); return d; }
+// 앱을 다시 열었을 때 시간이 흐른 만큼 조금 배고파지기 (최대 30)
+(function decayOffline(){ const mins = (Date.now() - (S.last||Date.now()))/60000, k = Math.min(30, mins*1.5);
+  for(const p of S.pets){ p.hunger = clamp(p.hunger - k, 0, 100); p.happy = clamp(p.happy - k*.6, 0, 100); p.clean = clamp(p.clean - k*.4, 0, 100); } })();
+
+/* ================= 화면 ================= */
+const cv = $('cv'), ctx = cv.getContext('2d'), W = 1000, H = 625; let K = 1;
+function fit(){ const d = devicePixelRatio||1; K = Math.min(innerWidth/W, innerHeight/H); cv.style.width = W*K+'px'; cv.style.height = H*K+'px'; cv.width = Math.round(W*K*d); cv.height = Math.round(H*K*d); }
+addEventListener('resize', fit); fit();
+function msg(t, ms=2200){ const m = $('msg'); m.innerHTML = t; m.classList.remove('hidden'); clearTimeout(msg.h); if(ms) msg.h = setTimeout(()=>m.classList.add('hidden'), ms); }
+function outlined(g,t,x,y,size,fill='#fff',stroke='rgba(74,47,34,.85)'){ g.font = `900 ${size}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = Math.max(3,size/6); g.strokeStyle = stroke; g.strokeText(t,x,y); g.fillStyle = fill; g.fillText(t,x,y); }
+function emo(g,t,x,y,size){ g.fillStyle = '#000'; g.globalAlpha = g.globalAlpha; g.font = `${size}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t,x,y); }
+function shade(c,k){ const m = c.match(/^#(..)(..)(..)$/); if(!m) return c; const f = v => clamp(Math.round(k>0 ? v+(255-v)*k : v*(1+k)),0,255); return `rgb(${f(parseInt(m[1],16))},${f(parseInt(m[2],16))},${f(parseInt(m[3],16))})`; }
+
+/* ================= 동물 그리기 ================= */
+// (x,y) = 머리 가운데, s = 머리 크기
+function drawPet(g, p, x, y, s, o={}){
+  const t = o.t ?? performance.now()/1000, fur = p.fur, dark = shade(fur, fur === '#ffffff' ? -.12 : -.25), light = shade(fur, .45);
+  const walk = o.walk ? Math.sin(t*12) : 0, flip = o.flip ? -1 : 1, sq = o.squash || 1;
+  g.save(); g.translate(x, y); if(o.scaleY) g.scale(1, o.scaleY);
+  const by = s*.66;   // 몸 위치
+  // 꼬리
+  g.save(); g.translate(-flip*s*.45, by + s*.05); g.scale(flip,1);
+  g.strokeStyle = fur; g.fillStyle = fur; g.lineCap = 'round';
+  if(p.kind === 'dog'){ const wag = Math.sin(t*(o.happy ? 16 : 5))*.5; g.rotate(-.6 + wag); g.lineWidth = s*.12; g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(-s*.18,-s*.12,-s*.12,-s*.32); g.stroke(); }
+  if(p.kind === 'cat'){ const sw = Math.sin(t*2.5)*.25; g.lineWidth = s*.09; g.beginPath(); g.moveTo(0,0); g.bezierCurveTo(-s*.35,0,-s*.3+sw*s*.2,-s*.45,-s*.12+sw*s*.3,-s*.55); g.stroke(); }
+  if(p.kind === 'rabbit'){ g.fillStyle = '#fff'; g.beginPath(); g.arc(-s*.02,-s*.02,s*.11,0,7); g.fill(); }
+  g.restore();
+  // 다리
+  g.fillStyle = dark;
+  const legs = [[-.3,1],[-.12,-1],[.14,1],[.32,-1]];
+  for(const [lx,ph] of legs){ g.save(); g.translate(lx*s, by + s*.2); g.rotate(walk*.35*ph); g.beginPath(); g.roundRect(-s*.065, 0, s*.13, s*.26, s*.06); g.fill(); g.fillStyle = light; g.beginPath(); g.ellipse(0, s*.26, s*.08, s*.045, 0, 0, 7); g.fill(); g.fillStyle = dark; g.restore(); }
+  // 몸
+  g.fillStyle = fur; g.beginPath(); g.ellipse(0, by, s*.5, s*.33*sq, 0, 0, 7); g.fill();
+  g.fillStyle = light; g.beginPath(); g.ellipse(flip*s*.05, by + s*.08, s*.28, s*.18, 0, 0, 7); g.fill();
+  if(p.spots){ g.fillStyle = dark; for(const [sx,sy,r] of [[-.22,-.08,.09],[.18,-.12,.07],[.3,.06,.06]]){ g.beginPath(); g.arc(sx*s*flip, by+sy*s, r*s, 0, 7); g.fill(); } }
+  if(p.kind === 'cat' && fur !== '#ffffff' && fur !== '#2b2b2b'){ g.strokeStyle = dark; g.lineWidth = s*.03; for(const sx of [-.25,-.12,.01]){ g.beginPath(); g.moveTo(sx*s*flip, by - s*.3); g.lineTo((sx+.03)*s*flip, by - s*.12); g.stroke(); } }
+  // 목걸이 / 목도리
+  if(o.collar !== false){ g.fillStyle = '#ff595e'; g.beginPath(); g.ellipse(0, s*.42, s*.24, s*.06, 0, 0, 7); g.fill(); g.fillStyle = '#ffd60a'; g.beginPath(); g.arc(0, s*.48, s*.045, 0, 7); g.fill(); }
+  if(p.acc === 'scarf'){ g.fillStyle = '#e63946'; g.beginPath(); g.ellipse(0, s*.42, s*.3, s*.09, 0, 0, 7); g.fill(); g.beginPath(); g.roundRect(s*.08, s*.44, s*.1, s*.25, s*.03); g.fill(); g.fillStyle = '#fff'; g.fillRect(-s*.25, s*.41, s*.5, s*.025); }
+  // 귀 (얼굴 뒤)
+  const im = faces[p.face]; let fw = s, fh = s;
+  if(im.naturalWidth){ const k = s/Math.max(im.naturalWidth, im.naturalHeight); fw = im.naturalWidth*k; fh = im.naturalHeight*k; }
+  const top = -fh/2 + fh*.06;
+  drawEars(g, p, s, top, fw, dark, light, t, o);
+  // 얼굴
+  if(im.naturalWidth){ g.save(); if(o.wet) g.filter = 'saturate(.9)'; g.drawImage(im, -fw/2, -fh/2, fw, fh); g.restore(); }
+  // 수염 · 코
+  if(p.kind !== 'dog'){ g.strokeStyle = 'rgba(60,40,30,.55)'; g.lineWidth = Math.max(1, s*.012); for(const d of [-1,1]) for(const k of [-1,0,1]){ g.beginPath(); g.moveTo(d*s*.16, s*.16 + k*s*.03); g.lineTo(d*s*.36, s*.12 + k*s*.06); g.stroke(); } }
+  // 꾸미기
+  drawAcc(g, p, s, top, fw, fh);
+  // 진흙 / 거품 / 물기
+  if(o.dirt) for(const d of o.dirt){ if(d.a <= .02) continue; g.globalAlpha = d.a*.85; g.fillStyle = '#6b4423'; g.beginPath(); g.arc(d.x*s, d.y*s, d.r*s, 0, 7); g.arc(d.x*s + d.r*s*.6, d.y*s + d.r*s*.3, d.r*s*.6, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  if(o.dirty && !o.dirt){ g.globalAlpha = o.dirty*.75; g.fillStyle = '#6b4423'; for(const [dx,dy,r] of [[-.25,.05,.08],[.2,.7,.1],[-.3,.75,.07],[.3,-.2,.06],[.05,.9,.08]]){ g.beginPath(); g.arc(dx*s, dy*s, r*s, 0, 7); g.fill(); } g.globalAlpha = 1; }
+  g.restore();
+}
+function drawEars(g, p, s, top, fw, dark, light, t, o){
+  const tw = Math.sin(t*3)*.06;
+  if(p.ear === 'floppy'){ for(const d of [-1,1]){ g.save(); g.translate(d*fw*.42, top + s*.22); g.rotate(d*(.25 + (o.happy ? Math.sin(t*10)*.15 : tw))); g.fillStyle = dark; g.beginPath(); g.ellipse(0, s*.2, s*.13, s*.27, 0, 0, 7); g.fill(); g.restore(); } }
+  else if(p.ear === 'pointy' || p.ear === 'cat'){ for(const d of [-1,1]){ g.save(); g.translate(d*fw*.3, top + s*.08); g.rotate(d*(.32 + tw)); g.fillStyle = p.ear === 'cat' ? p.fur : dark;
+      g.beginPath(); g.moveTo(-s*.13, s*.06); g.lineTo(0, -s*.26); g.lineTo(s*.13, s*.06); g.closePath(); g.fill(); g.fillStyle = '#ffb3c6'; g.beginPath(); g.moveTo(-s*.07, s*.03); g.lineTo(0, -s*.16); g.lineTo(s*.07, s*.03); g.closePath(); g.fill(); g.restore(); } }
+  else if(p.ear === 'bunny'){ for(const d of [-1,1]){ g.save(); g.translate(d*fw*.2, top + s*.05); g.rotate(d*(.15 + tw) + (o.happy ? Math.sin(t*8)*.1 : 0)); g.fillStyle = p.fur; g.beginPath(); g.ellipse(0, -s*.28, s*.1, s*.32, 0, 0, 7); g.fill();
+      g.fillStyle = '#ffb3c6'; g.beginPath(); g.ellipse(0, -s*.26, s*.05, s*.24, 0, 0, 7); g.fill(); g.restore(); } }
+}
+function drawAcc(g, p, s, top, fw, fh){
+  const a = p.acc; if(!a || a === 'scarf') return;
+  g.save(); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const E = { ribbon:['🎀', fw*.32, top + s*.12, s*.3], flower:['🌸', -fw*.3, top + s*.14, s*.28], hat:['👒', 0, top + s*.02, s*.62], glasses:['🕶️', 0, -fh/2 + fh*.47, s*.55],
+              magic:['🎩', 0, top - s*.06, s*.55], cap:['🧢', 0, top + s*.04, s*.58], crown:['👑', 0, top - s*.04, s*.45] }[a];
+  if(E){ g.font = `${E[3]}px sans-serif`; g.fillText(E[0], E[1], E[2]); }
+  g.restore();
+}
+function petThumb(p, size=168){ const c = document.createElement('canvas'); c.width = size; c.height = size; const g = c.getContext('2d'); drawPet(g, p, size/2, size*.36, size*.46, {t:0}); return c; }
+
+/* ================= 장면 시스템 ================= */
+let scene = null, sel = null;
+const fx = [];   // 하트·반짝이 등
+function heart(x, y, n=6, e='💖'){ for(let i=0;i<n;i++) fx.push({x, y, vx:rnd(-60,60), vy:rnd(-160,-80), life:1.2, e, s:rnd(18,30)}); }
+function sparkle(x, y, n=10){ for(let i=0;i<n;i++) fx.push({x:x+rnd(-80,80), y:y+rnd(-80,80), vx:0, vy:rnd(-30,-10), life:rnd(.6,1.2), e:'✨', s:rnd(16,28)}); }
+function drawFx(g, dt){ for(const f of fx){ f.x += f.vx*dt; f.y += f.vy*dt; f.life -= dt; g.globalAlpha = clamp(f.life*1.5, 0, 1); emo(g, f.e, f.x, f.y, f.s); } g.globalAlpha = 1; for(let i=fx.length-1;i>=0;i--) if(fx[i].life <= 0) fx.splice(i,1); }
+function setBottom(btns){ const b = $('bottom'); b.innerHTML = ''; for(const x of btns){ const el = document.createElement('button'); el.className = 'bb' + (x.cls ? ' '+x.cls : ''); el.innerHTML = `<span class="e">${x.e}</span>${x.t}`; if(x.id) el.id = x.id; if(x.dis) el.disabled = true; el.onclick = e => { e.stopPropagation(); ac(); SND.click(); x.f(); }; b.appendChild(el); } }
+function go(name, arg){ $('panel').classList.add('hidden'); $('msg').classList.add('hidden'); fx.length = 0; scene = SCENES[name]; scene.enter(arg); save(); }
+function lp(e){ const r = cv.getBoundingClientRect(); return [(e.clientX - r.left)/K, (e.clientY - r.top)/K]; }
+let pdown = false;
+cv.addEventListener('pointerdown', e => { e.preventDefault(); ac(); pdown = true; try{ cv.setPointerCapture(e.pointerId); }catch(_){} scene && scene.down && scene.down(...lp(e)); });
+cv.addEventListener('pointermove', e => { scene && scene.move && scene.move(...lp(e), pdown); });
+const upH = e => { pdown = false; scene && scene.up && scene.up(...lp(e)); };
+cv.addEventListener('pointerup', upH); cv.addEventListener('pointercancel', upH);
+function modal(html){ $('modalCard').innerHTML = html; $('modal').classList.remove('hidden'); }
+function closeModal(){ $('modal').classList.add('hidden'); }
+
+/* ---- 공통 배경 조각 ---- */
+function bgRoom(g, wall='#ffe8cc', floor='#d9a066'){
+  g.fillStyle = wall; g.fillRect(0,0,W,H); g.fillStyle = 'rgba(255,255,255,.35)'; for(let x=0;x<W;x+=60) g.fillRect(x,0,26,H*.62);
+  g.fillStyle = floor; g.fillRect(0,H*.62,W,H*.38); g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 3; for(let y=H*.62;y<H;y+=36){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
+  g.fillStyle = '#c98b5a'; g.fillRect(0,H*.6,W,14);
+}
+
+/* ================= 장면들 ================= */
+const SCENES = {};
+</script>
+<script>
+/* ======================= 🏠 우리집 ======================= */
+const NEEDS = p => [p.hunger < 35 ? '🍖' : null, p.clean < 35 ? '🛁' : null, p.happy < 35 ? '🦮' : null].filter(Boolean);
+SCENES.home = {
+  ents: [], ball: null, decay: 0,
+  enter(){
+    $('placeChip').textContent = `🏠 우리집 (${S.pets.length}/${cap()})`;
+    this.ents = S.pets.map(p => ({p, x:rnd(120,880), y:rnd(360,450), tx:0, ty:0, st:'idle', t:rnd(0,3), flip:Math.random()<.5, pat:0}));
+    setBottom([
+      {e:'🏔️', t:'구출하러 가기', cls:'y', f:() => { if(S.pets.length >= cap()) return msg(`우리집이 꽉 찼어요 (${cap()}마리)! 🏪 분양샵에서 좋은 가족을 찾아 주면 자리가 생겨요`, 3500); go('mountain'); }},
+      {e:'🏪', t:'분양샵', f:() => go('shop')},
+      {e:'🎾', t:'공 던지기', f:() => this.throwBall()},
+      {e:'🛍️', t:'꾸미기 상점', f:openAccShop},
+      {e:'📔', t:'앨범', f:openAlbum},
+    ]);
+    if(!S.pets.length) msg(S.rescued ? '집이 조용해요… 🏔️ 산에서 새 친구를 구해 올까요?' : '🐾 산에서 길 잃은 친구들이 기다려요! <b>🏔️ 구출하러 가기</b>를 눌러요', 0);
+    else { const need = S.pets.find(p => NEEDS(p).length); if(need) msg(`${need.name}${NEEDS(need).includes('🍖') ? '가 배고파요 🍖' : NEEDS(need).includes('🛁') ? '를 씻겨 주세요 🛁' : '가 심심해요 🦮'} · 친구를 누르면 돌봐 줄 수 있어요`, 3500); else msg('친구를 톡 누르면 돌봐 줄 수 있어요 💕', 2500); }
+  },
+  throwBall(){ if(!this.ents.length) return msg('공놀이할 친구가 없어요!'); this.ball = {x:500, y:600, tx:rnd(140,860), ty:rnd(370,450), t:0}; SND.click(); },
+  update(dt){
+    for(const e of this.ents){
+      e.t -= dt; e.pat = Math.max(0, e.pat - dt);
+      if(this.ball && this.ball.t > .6){ e.tx = this.ball.tx + rnd(-40,40); e.ty = this.ball.ty + rnd(-10,10); e.st = 'walk'; e.fast = true; }
+      else if(e.t <= 0){ if(Math.random() < .55){ e.st = 'walk'; e.tx = rnd(110,890); e.ty = rnd(360,452); e.fast = false; } else { e.st = e.p.happy < 25 || Math.random() < .3 ? 'sleep' : 'idle'; } e.t = rnd(2,5); }
+      if(e.st === 'walk'){ const dx = e.tx-e.x, dy = e.ty-e.y, d = Math.hypot(dx,dy), sp = (e.fast ? 230 : 70)*dt; if(d < 4){ e.st = 'idle'; } else { e.x += dx/d*Math.min(d,sp); e.y += dy/d*Math.min(d,sp); e.flip = dx < 0; } }
+    }
+    if(this.ball){ const b = this.ball; b.t += dt; if(b.t > 3.2){ this.ball = null; for(const e of this.ents){ e.p.happy = clamp(e.p.happy + 6, 0, 100); heart(e.x, e.y-80, 2); } save(); } }
+    this.decay += dt; if(this.decay > 20){ this.decay = 0; for(const p of S.pets){ p.hunger = clamp(p.hunger-2,0,100); p.clean = clamp(p.clean-1,0,100); p.happy = clamp(p.happy-1,0,100); } save(); if(sel) openPanel(sel); }
+  },
+  draw(g, dt){
+    bgRoom(g, '#ffe8cc', '#d9a066');
+    // 창문
+    g.fillStyle = '#fff'; g.fillRect(90,70,250,190); const sky = g.createLinearGradient(0,82,0,248); sky.addColorStop(0,'#8fd3ff'); sky.addColorStop(1,'#e3f5ff'); g.fillStyle = sky; g.fillRect(102,82,226,166);
+    g.fillStyle = '#7ccf6e'; g.beginPath(); g.ellipse(215,250,150,50,0,Math.PI,0); g.fill(); g.fillStyle = '#fff'; g.fillRect(212,82,6,166); g.fillRect(102,162,226,6);
+    emo(g,'☀️',290,110,36); g.fillStyle = '#ff8fab'; g.fillRect(80,62,270,16);
+    // 간판
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(390,60,300,90,18); g.fill(); g.strokeStyle = '#ff9f1c'; g.lineWidth = 5; g.stroke();
+    outlined(g,'멍냥이 구조대',540,92,30,'#ff9f1c','#fff'); g.fillStyle = '#a0705a'; g.font = '800 18px sans-serif'; g.fillText(`우리집 친구 ${S.pets.length} / ${cap()}`,540,128);
+    // 소파, 방석, 밥그릇
+    g.fillStyle = '#e07a5f'; g.beginPath(); g.roundRect(720,230,240,150,26); g.fill(); g.fillStyle = '#f2a48f'; g.beginPath(); g.roundRect(735,300,210,70,18); g.fill();
+    g.fillStyle = '#ffd6e0'; g.beginPath(); g.ellipse(160,470,90,26,0,0,7); g.fill(); g.fillStyle = '#ffb3c6'; g.beginPath(); g.ellipse(160,466,70,18,0,0,7); g.fill();
+    emo(g,'🪴',640,330,70); emo(g,'🧸',940,470,46);
+    // 친구들
+    const es = [...this.ents].sort((a,b) => a.y - b.y);
+    for(const e of es){
+      const s = 84, sleep = e.st === 'sleep';
+      g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.ellipse(e.x, e.y + s*.95, s*.55, s*.12, 0, 0, 7); g.fill();
+      drawPet(g, e.p, e.x, e.y + (sleep ? s*.15 : 0) - (e.st === 'walk' && e.fast ? Math.abs(Math.sin(performance.now()/90))*10 : 0), s, {walk: e.st === 'walk', flip:e.flip, happy: e.pat > 0 || (this.ball && this.ball.t > .6), dirty: (100-e.p.clean)/100*(e.p.clean < 60 ? 1 : 0), scaleY: sleep ? .92 : 1});
+      if(sleep) outlined(g,'💤',e.x+40,e.y-60,22);
+      const nd = NEEDS(e.p); if(nd.length && !sleep){ g.fillStyle = '#fff'; g.beginPath(); g.roundRect(e.x+20, e.y-s*1.05, 30+nd.length*26, 38, 14); g.fill(); nd.forEach((n,i) => emo(g, n, e.x+43+i*26, e.y-s*1.05+19, 22)); }
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '900 15px sans-serif'; const tw = g.measureText(e.p.name).width + 14; g.beginPath(); g.roundRect(e.x - tw/2, e.y + s*1.02, tw, 22, 11); g.fill();
+      g.fillStyle = '#6b3e26'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e.p.name, e.x, e.y + s*1.02 + 11);
+    }
+    if(this.ball){ const b = this.ball, k = Math.min(1, b.t/.6), x = 500 + (b.tx-500)*k, y = 600 + (b.ty-600)*k - Math.sin(k*Math.PI)*220; emo(g,'🎾',x,y,34); }
+  },
+  down(x, y){
+    const e = [...this.ents].sort((a,b) => b.y - a.y).find(e => Math.abs(x-e.x) < 66 && y > e.y-85 && y < e.y+105);
+    if(!e) return;
+    e.pat = 1.5; e.st = 'idle'; e.t = 2; petSound(e.p); heart(e.x, e.y-60, 4);
+    if(!e.lastPat || performance.now() - e.lastPat > 1500){ e.lastPat = performance.now(); e.p.happy = clamp(e.p.happy+3,0,100); e.p.love = clamp(e.p.love+1,0,100); save(); }
+    openPanel(e.p);
+  },
+};
+
+/* ---- 친구 정보 패널 ---- */
+function statBar(lb, v, col){ return `<div class="bar"><span class="lb">${lb}</span><span class="tr"><span class="fl" style="display:block;width:${v}%;background:${col}"></span></span><b style="width:30px;text-align:right">${Math.round(v)}</b></div>`; }
+function openPanel(p){
+  sel = p; const P = $('panel');
+  P.innerHTML = `<button class="x" id="pClose">✕</button><div class="pn"><span id="pThumb"></span><div><h3></h3><div class="kind">${KINDS[p.kind].name} · ${pick(KINDS[p.kind].say)}</div></div></div>
+    ${statBar('🍖 배부름', p.hunger, '#ff9f1c')}${statBar('🛁 깨끗함', p.clean, '#4cc9f0')}${statBar('😊 행복', p.happy, '#ff8fab')}${statBar('💕 친밀도', p.love, '#c77dff')}
+    <div class="acts"><button data-a="bath"><span class="e">🛁</span>목욕</button><button data-a="feed"><span class="e">🍖</span>밥 주기</button><button data-a="walk"><span class="e">🦮</span>산책</button>
+    <button data-a="pet"><span class="e">🤗</span>쓰다듬기</button><button data-a="name"><span class="e">✏️</span>이름</button><button data-a="acc"><span class="e">🎀</span>꾸미기</button></div>`;
+  P.querySelector('h3').textContent = p.name; const t = petThumb(p, 168); t.style.width = '84px'; t.style.height = '84px'; t.style.background = '#fff4e6'; t.style.borderRadius = '16px'; $('pThumb').appendChild(t);
+  $('pClose').onclick = () => { P.classList.add('hidden'); sel = null; };
+  P.querySelectorAll('.acts button').forEach(b => b.onclick = () => { ac(); SND.click(); const a = b.dataset.a;
+    if(a === 'bath') go('bath', p); else if(a === 'feed') go('feed', p); else if(a === 'walk') go('walk', p);
+    else if(a === 'pet'){ p.happy = clamp(p.happy+5,0,100); p.love = clamp(p.love+2,0,100); petSound(p); const e = SCENES.home.ents.find(x => x.p === p); if(e){ e.pat = 2; heart(e.x, e.y-60, 8); } save(); openPanel(p); }
+    else if(a === 'name') askName(p, () => openPanel(p)); else if(a === 'acc') openEquip(p); });
+  P.classList.remove('hidden');
+}
+function askName(p, done){
+  const sug = [...KINDS[p.kind].names].sort(() => Math.random()-.5).slice(0,5);
+  modal(`<h2>✏️ 이름을 지어 주세요!</h2><div id="nmThumb"></div><input class="name" id="nmIn" maxlength="8" value=""><div class="chips">${sug.map(n => `<button>${n}</button>`).join('')}</div><div class="row"><button class="btn" id="nmOk">좋아요!</button></div>`);
+  const th = petThumb(p, 200); th.style.width = '140px'; $('nmThumb').appendChild(th);
+  $('nmIn').value = p.name || sug[0]; document.querySelectorAll('.chips button').forEach(b => b.onclick = () => { $('nmIn').value = b.textContent; SND.click(); });
+  $('nmOk').onclick = () => { p.name = ($('nmIn').value.trim() || sug[0]).slice(0,8); closeModal(); petSound(p); save(); done && done(); };
+}
+function openEquip(p){
+  const own = ACCS.filter(a => S.owned.includes(a.id));
+  modal(`<h2>🎀 ${p.name} 꾸미기</h2>${own.length ? '' : '<p>아직 꾸미기 아이템이 없어요.<br>🛍️ 꾸미기 상점에서 사 올 수 있어요!</p>'}
+    <div class="shopgrid"><button class="sg ${!p.acc ? 'on' : ''}" data-id=""><span class="e">🚫</span>안 하기</button>${own.map(a => `<button class="sg ${p.acc===a.id?'on':''}" data-id="${a.id}"><span class="e">${a.e}</span>${a.name}</button>`).join('')}</div>
+    <div class="row"><button class="btn w" id="eqClose">닫기</button></div>`);
+  document.querySelectorAll('#modalCard .sg').forEach(b => b.onclick = () => { p.acc = b.dataset.id || null; SND.happy(); save(); openEquip(p); openPanel(p); });
+  $('eqClose').onclick = closeModal;
+}
+function openAccShop(){
+  modal(`<h2>🛍️ 꾸미기 상점</h2><p>🪙 ${S.coins}개 있어요 · 한 번 사면 모든 친구가 쓸 수 있어요</p>
+    <div class="shopgrid">${ACCS.map(a => { const own = S.owned.includes(a.id); return `<button class="sg ${own?'own':''}" data-id="${a.id}"><span class="e">${a.e}</span>${a.name}<br>${own ? '✔ 있어요' : '🪙 '+a.cost}</button>`; }).join('')}</div>
+    <div class="row"><button class="btn w" id="asClose">닫기</button></div>`);
+  document.querySelectorAll('#modalCard .sg').forEach(b => b.onclick = () => { const a = ACCS.find(x => x.id === b.dataset.id); if(S.owned.includes(a.id)) return;
+    if(S.coins < a.cost){ SND.sad(); msg(`🪙가 ${a.cost - S.coins}개 더 필요해요! 산책·입양으로 모을 수 있어요`); return; }
+    S.coins -= a.cost; S.owned.push(a.id); SND.coin(); save(); openAccShop(); });
+  $('asClose').onclick = closeModal;
+}
+function openAlbum(tab='home'){
+  const list = tab === 'home' ? S.pets : S.adopted;
+  modal(`<h2>📔 멍냥이 앨범</h2><p>지금까지 구한 친구 <b>${S.rescued}</b>명 · 새 가족을 찾은 친구 <b>${S.adopted.length}</b>명</p>
+    <div class="tabs"><button class="${tab==='home'?'on':''}" data-t="home">🏠 우리집 친구들</button><button class="${tab==='adopted'?'on':''}" data-t="adopted">💌 입양 간 친구들</button></div>
+    <div class="album" id="alb">${list.length ? '' : `<p style="grid-column:1/-1;color:#a0705a">${tab==='home' ? '아직 친구가 없어요' : '아직 입양 간 친구가 없어요'}</p>`}</div>
+    <div class="row"><button class="btn w" id="alClose">닫기</button></div>`);
+  for(const p of list){ const d = document.createElement('div'); d.className = 'al'; d.appendChild(petThumb(p, 200)); const b = document.createElement('b'); b.textContent = p.name; d.appendChild(b);
+    const sp = document.createElement('span'); sp.textContent = tab === 'home' ? `${KINDS[p.kind].name} · 친밀도 ${Math.round(p.love)}` : `${p.family}\n${p.date}`; sp.style.whiteSpace = 'pre-line'; d.appendChild(sp); $('alb').appendChild(d); }
+  document.querySelectorAll('#modalCard .tabs button').forEach(b => b.onclick = () => openAlbum(b.dataset.t));
+  $('alClose').onclick = closeModal;
+}
+
+/* ======================= 🏔️ 뒷산 구출 ======================= */
+SCENES.mountain = {
+  enter(){
+    $('placeChip').textContent = '🏔️ 뒷산';
+    const spots = [[140,470],[300,390],[460,500],[610,410],[770,500],[900,400],[230,560],[700,575]].sort(() => Math.random()-.5);
+    const nPets = Math.min(2, cap() - S.pets.length), contents = [];
+    for(let i=0;i<nPets;i++) contents.push('pet');
+    while(contents.length < spots.length) contents.push(pick(['acorn','acorn','butterfly','flower','empty','empty']));
+    contents.sort(() => Math.random()-.5);
+    this.bushes = spots.map(([x,y],i) => ({x, y, c:contents[i], open:false, shake:0, pet:null, trust:0, done:false}));
+    this.found = 0; this.total = nPets; this.whine = 2; this.items = [];
+    setBottom([{e:'🏠', t:'집으로', f:() => go('home')}]);
+    msg('🔍 어디선가 <b>낑낑</b> 소리가 들려요… 흔들리는 덤불을 눌러 보세요!', 3500);
+  },
+  update(dt){
+    this.whine -= dt;
+    if(this.whine <= 0){ this.whine = rnd(2.5,4); const b = this.bushes.find(b => b.c === 'pet' && !b.open); if(b){ b.shake = .8; tone(rnd(900,1200),.25,'sine',.04,-300); } }
+    for(const b of this.bushes) b.shake = Math.max(0, b.shake - dt);
+    for(const it of this.items){ it.t += dt; } this.items = this.items.filter(i => i.t < 2.2);
+  },
+  draw(g){
+    const sky = g.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#9bd4ff'); sky.addColorStop(1,'#e8f7ff'); g.fillStyle = sky; g.fillRect(0,0,W,H);
+    g.fillStyle = '#fff'; for(const [x,y] of [[150,80],[620,60],[860,120]]){ g.beginPath(); g.arc(x,y,28,0,7); g.arc(x+32,y-12,34,0,7); g.arc(x+64,y,26,0,7); g.fill(); }
+    g.fillStyle = '#8fb8de'; g.beginPath(); g.moveTo(0,330); g.lineTo(220,120); g.lineTo(420,320); g.lineTo(640,90); g.lineTo(880,300); g.lineTo(W,200); g.lineTo(W,H); g.lineTo(0,H); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(640,90); g.lineTo(600,135); g.lineTo(625,128); g.lineTo(645,140); g.lineTo(668,125); g.lineTo(680,132); g.closePath(); g.fill();
+    g.fillStyle = '#7cc46a'; g.beginPath(); g.moveTo(0,380); g.quadraticCurveTo(250,300,500,360); g.quadraticCurveTo(760,420,W,330); g.lineTo(W,H); g.lineTo(0,H); g.fill();
+    g.fillStyle = '#5fae4f'; g.fillRect(0,440,W,H-440); g.fillStyle = '#d9b382'; g.beginPath(); g.moveTo(420,H); g.quadraticCurveTo(520,520,470,440); g.lineTo(520,440); g.quadraticCurveTo(580,520,560,H); g.fill();
+    for(const [x,y,s] of [[60,330,1.1],[380,300,.9],[850,280,1],[960,350,.8],[520,290,.7]]){ g.fillStyle = '#7f5539'; g.fillRect(x-8*s,y,16*s,70*s); g.fillStyle = '#2d6a4f'; for(let k=0;k<3;k++){ g.beginPath(); g.moveTo(x-55*s+k*8*s, y+20*s-k*35*s); g.lineTo(x, y-60*s-k*35*s); g.lineTo(x+55*s-k*8*s, y+20*s-k*35*s); g.fill(); } }
+    emo(g,'🪨',340,575,44); emo(g,'🍄',860,590,34); emo(g,'🌼',60,600,30);
+    for(const b of [...this.bushes].sort((a,c) => a.y - c.y)){
+      const sh = b.shake ? Math.sin(performance.now()/30)*6*b.shake : 0;
+      if(!b.open || (b.pet && !b.done)){ g.save(); g.translate(b.x + sh, b.y); g.globalAlpha = b.open ? .75 : 1; g.fillStyle = '#3a7d44';
+        for(const [dx,dy,r] of [[-48,0,40],[0,-20,48],[48,0,40],[-22,12,36],[24,14,36]]){ g.beginPath(); g.arc(dx,dy,r,0,7); g.fill(); }
+        g.fillStyle = '#4f9a5a'; for(const [dx,dy,r] of [[-30,-10,20],[18,-34,22],[40,-6,16]]){ g.beginPath(); g.arc(dx,dy,r,0,7); g.fill(); } g.restore(); }
+      if(b.pet && !b.done){ const s = 72, up = b.trust >= 3 ? 10 : b.trust*6;
+        drawPet(g, b.pet, b.x, b.y - 30 - up, s, {dirty: 1, flip: b.x > 500, happy: b.trust >= 2, scaleY: .95});
+        g.fillStyle = '#4f9a5a'; g.globalAlpha = .9; for(const [dx,dr] of [[-40,26],[0,30],[40,26]]){ g.beginPath(); g.arc(b.x+dx, b.y+40, dr, 0, 7); g.fill(); } g.globalAlpha = 1;
+        if(b.trust < 3){ g.fillStyle = '#fff'; g.beginPath(); g.roundRect(b.x+30, b.y-140, 120, 40, 16); g.fill(); g.fillStyle = '#6b3e26'; g.font = '900 17px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(['낑낑… 무서워','괜찮아…?','조금 덜 무서워','😊'][b.trust], b.x+90, b.y-120);
+          for(let i=0;i<3;i++) emo(g, i < b.trust ? '💖' : '🤍', b.x-24+i*24, b.y+62, 18); }
+      }
+    }
+    for(const it of this.items){ g.globalAlpha = clamp(2.2 - it.t, 0, 1); emo(g, it.e, it.x, it.y - it.t*50, 40); outlined(g, it.txt, it.x, it.y - 40 - it.t*50, 20); } g.globalAlpha = 1;
+    outlined(g, `구한 친구 ${this.found} / ${this.total}`, W/2, 90, 26, '#ffe066');
+  },
+  down(x, y){
+    for(const b of this.bushes){
+      if(b.pet && !b.done && Math.abs(x-b.x) < 75 && y > b.y-130 && y < b.y+60){
+        b.trust++; petSound(b.pet); heart(b.x, b.y-60, 3, b.trust >= 3 ? '💖' : '🤍');
+        if(b.trust >= 3) this.rescue(b); else msg(b.trust === 1 ? '살살 쓰다듬어 주세요… 💕' : '조금만 더! 친구가 마음을 열고 있어요', 1800);
+        return;
+      }
+    }
+    const b = this.bushes.find(b => !b.open && Math.hypot(x-b.x, y-b.y) < 62); if(!b) return;
+    b.open = true; SND.bush(); b.shake = .5;
+    if(b.c === 'pet'){ b.pet = newPet(); petSound(b.pet); msg(`앗! 덤불 속에 ${KINDS[b.pet.kind].name}가 떨고 있어요! 톡톡 <b>세 번</b> 다정하게 눌러 주세요`, 3000); }
+    else if(b.c === 'acorn'){ const n = Math.floor(rnd(2,5)); S.coins += n; SND.coin(); this.items.push({x:b.x, y:b.y-30, e:'🌰', txt:`🪙 +${n}`, t:0}); save(); }
+    else if(b.c === 'butterfly'){ this.items.push({x:b.x, y:b.y-30, e:'🦋', txt:'나비다!', t:0}); SND.happy(); }
+    else if(b.c === 'flower'){ this.items.push({x:b.x, y:b.y-30, e:'🌷', txt:'예쁜 꽃', t:0}); SND.click(); }
+    else { this.items.push({x:b.x, y:b.y-30, e:'🍃', txt:'아무것도 없네', t:0}); }
+  },
+  rescue(b){
+    b.done = true; this.found++; SND.win(); heart(b.x, b.y-60, 14); sparkle(b.x, b.y-60, 12);
+    const p = b.pet; S.rescued++;
+    setTimeout(() => askName(p, () => { S.pets.push(p); save(); msg(`🎉 ${p.name}를 구했어요! 온몸이 흙투성이네요 → 집에서 🛁 목욕시켜 줘요`, 3500);
+      if(this.found >= this.total) setBottom([{e:'🏠', t:'집에 데려가기', cls:'y', f:() => go('home')}]); }), 700);
+  },
+};
+
+/* ======================= 🛁 목욕 ======================= */
+SCENES.bath = {
+  enter(p){
+    this.p = p; this.tool = 'soap'; this.px = -100; this.py = -100; this.foam = []; this.drops = []; this.done = false; this.shakeT = 0; this.rubT = 0;
+    if(!p.dirt || !p.dirt.length) p.dirt = makeDirt(Math.max(3, Math.round((100 - p.clean)/7)));
+    this.wet = 0; $('placeChip').textContent = `🛁 ${p.name} 목욕`;
+    this.tools();
+    this.tip();
+  },
+  tools(){ const T = [['soap','🧼','비누'],['shower','🚿','샤워'],['towel','🧺','수건']];
+    setBottom([...T.map(([id,e,t]) => ({e, t, cls: this.tool === id ? 'on' : '', f:() => { this.tool = id; this.tools(); this.tip(); }})), {e:'🏠', t:'집으로', cls: this.done ? 'y' : '', f:() => go('home')}]); },
+  tip(){ if(this.done) return;
+    const dirt = this.p.dirt.filter(d => d.a > .15).length, foam = this.foam.length;
+    if(dirt) msg(`1️⃣ 🧼 비누로 진흙을 문질러요 (남은 진흙 ${dirt}개)`, 0);
+    else if(foam > 3) msg('2️⃣ 🚿 샤워로 거품을 헹궈요 💦', 0);
+    else if(this.wet > 5) msg('3️⃣ 🧺 수건으로 물기를 닦아요', 0);
+  },
+  cx: 500, cy: 300, s: 200,
+  update(dt){
+    for(const d of this.drops){ d.x += d.vx*dt; d.y += d.vy*dt; d.vy += 900*dt; d.life -= dt; } this.drops = this.drops.filter(d => d.life > 0);
+    this.shakeT = Math.max(0, this.shakeT - dt);
+    if(!this.done && this.wet > 60 && Math.random() < dt*.15){ this.shakeT = .8; noise(.4,.1,900); for(let i=0;i<30;i++) this.drops.push({x:this.cx+rnd(-80,80), y:this.cy+rnd(0,160), vx:rnd(-400,400), vy:rnd(-300,0), life:1}); msg('부르르르~ 💦 물이 튀었어요!', 1400); }
+  },
+  draw(g){
+    g.fillStyle = '#d7f0f7'; g.fillRect(0,0,W,H); g.strokeStyle = '#b8e1ee'; g.lineWidth = 3; for(let x=0;x<W;x+=60){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); } for(let y=0;y<H;y+=60){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
+    g.fillStyle = '#9ad1d4'; g.fillRect(0,H*.82,W,H*.18);
+    emo(g,'🧴',110,380,60); emo(g,'🪥',170,385,50); emo(g,'🫧',880,120,50);
+    // 욕조 뒤
+    g.fillStyle = '#e8f6ff'; g.beginPath(); g.ellipse(this.cx, 430, 300, 60, 0, 0, 7); g.fill();
+    const sh = this.shakeT ? Math.sin(performance.now()/25)*10 : 0;
+    drawPet(g, this.p, this.cx + sh, this.cy, this.s, {dirt: this.p.dirt, happy: this.done, wet: this.wet > 20});
+    // 물기
+    if(this.wet > 5){ g.globalAlpha = this.wet/140; g.fillStyle = '#5ac8fa'; for(let i=0;i<14;i++){ const a = i*2.4, r = 70 + (i%3)*30; g.beginPath(); g.ellipse(this.cx + Math.cos(a)*r, this.cy + 60 + Math.sin(a)*r*.9, 6, 10, 0, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    for(const f of this.foam){ g.fillStyle = 'rgba(255,255,255,.92)'; g.strokeStyle = 'rgba(160,210,255,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); g.stroke(); }
+    // 욕조 앞
+    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(180,430); g.lineTo(820,430); g.quadraticCurveTo(810,560,700,570); g.lineTo(300,570); g.quadraticCurveTo(190,560,180,430); g.fill();
+    g.strokeStyle = '#cde7f2'; g.lineWidth = 6; g.stroke(); g.fillStyle = '#7dd3fc'; g.beginPath(); g.ellipse(this.cx, 432, 310, 18, 0, 0, 7); g.fill();
+    emo(g,'🦆',730 + Math.sin(performance.now()/600)*20, 420, 44); for(const [fx2,fy] of [[280,425],[360,420],[620,428]]) emo(g,'🫧',fx2,fy,26);
+    for(const d of this.drops){ g.fillStyle = '#5ac8fa'; g.beginPath(); g.ellipse(d.x, d.y, 4, 7, 0, 0, 7); g.fill(); }
+    // 도구 커서
+    if(this.px > 0){ if(this.tool === 'shower'){ g.strokeStyle = '#94a3b8'; g.lineWidth = 8; g.beginPath(); g.moveTo(this.px+40, this.py-90); g.lineTo(this.px+20, this.py-60); g.stroke(); emo(g,'🚿',this.px, this.py-50, 54); }
+      else emo(g, this.tool === 'soap' ? '🧼' : '🧺', this.px, this.py, 56); }
+    if(this.done) outlined(g, '✨ 반짝반짝 깨끗해졌어요! ✨', W/2, 80, 34, '#ffe066');
+  },
+  scrub(x, y, dt){
+    const p = this.p, s = this.s, inPet = Math.abs(x-this.cx) < s*.62 && y > this.cy - s*.55 && y < this.cy + s*1.05;
+    if(this.tool === 'shower'){ for(let i=0;i<3;i++) this.drops.push({x:x+rnd(-20,20), y:y-30, vx:rnd(-40,40), vy:rnd(200,400), life:.6}); if(Math.random() < .2) SND.splash(); }
+    if(!inPet || this.done) return;
+    this.rubT -= dt; if(this.rubT <= 0){ this.rubT = .12; if(this.tool === 'soap'){ SND.rub(); if(Math.random() < .4) SND.bubble(); } if(this.tool === 'towel') SND.rub(); }
+    const lx = (x - this.cx)/s, ly = (y - this.cy)/s;
+    if(this.tool === 'soap'){ for(const d of p.dirt) if(Math.hypot(d.x-lx, d.y-ly) < d.r + .14) d.a = Math.max(0, d.a - dt*2.2);
+      if(this.foam.length < 90) this.foam.push({x:x+rnd(-24,24), y:y+rnd(-24,24), r:rnd(8,18)}); this.wet = Math.max(this.wet, 25); }
+    if(this.tool === 'shower'){ this.foam = this.foam.filter(f => Math.hypot(f.x-x, f.y-y) > 55); for(const d of p.dirt) if(Math.hypot(d.x-lx, d.y-ly) < d.r + .12) d.a = Math.max(0, d.a - dt*.6); this.wet = Math.min(100, this.wet + dt*80); }
+    if(this.tool === 'towel'){ if(this.wet > 0) this.wet = Math.max(0, this.wet - dt*55); this.foam = this.foam.filter(f => Math.hypot(f.x-x, f.y-y) > 40); if(Math.random() < .15) sparkle(x, y, 1); }
+    this.tip(); this.check();
+  },
+  check(){
+    const p = this.p; if(this.done) return;
+    if(p.dirt.every(d => d.a <= .15) && this.foam.length <= 3 && this.wet <= 5){
+      this.done = true; p.dirt = []; this.foam = []; p.clean = 100; p.happy = clamp(p.happy+15,0,100); p.love = clamp(p.love+5,0,100); S.coins += 3;
+      SND.win(); petSound(p); sparkle(this.cx, this.cy+50, 20); heart(this.cx, this.cy, 10); msg(`🛁 ${p.name}가 반짝반짝해졌어요! 행복 +15 · 🪙 +3`, 3000); save(); this.tools();
+    }
+  },
+  last: 0,
+  down(x, y){ this.px = x; this.py = y; this.last = performance.now(); this.scrub(x, y, .05); },
+  move(x, y, down){ this.px = x; this.py = y; if(down){ const n = performance.now(), dt = Math.min(.05, (n - this.last)/1000); this.last = n; this.scrub(x, y, dt); } },
+};
+
+/* ======================= 🍖 밥 주기 ======================= */
+const TASTE_MSG = { love:'😋 냠냠! 제일 좋아하는 거예요!', ok:'냠냠, 맛있어요!', meh:'음… 그냥 그래요', no:'' };
+const NO_MSG = { 'rabbit-meat':'토끼는 고기를 먹지 않아요! 🥕 당근이나 사료를 주세요', 'rabbit-fish':'토끼는 생선을 먹지 않아요! 풀과 채소를 좋아해요', 'cat-carrot':'고양이는 당근에 관심이 없어요 🐟 생선을 좋아해요' };
+const FOOD_TIP = { 'cat-milk':'🥛 우유는 조금만! 고양이 배가 아플 수 있대요', 'dog-milk':'🥛 우유는 조금만! 강아지 배가 아플 수 있대요', 'rabbit-milk':'🥛 토끼는 우유보다 물이 좋아요' };
+SCENES.feed = {
+  enter(p){
+    this.p = p; this.food = null; this.st = 'wait'; this.t = 0; this.px = 700; $('placeChip').textContent = `🍖 ${p.name} 밥 먹기`;
+    setBottom([...FOODS.map(f => ({e:f.e, t:f.name, f:() => this.give(f)})), {e:'🏠', t:'집으로', f:() => go('home')}]);
+    msg(`${p.name}에게 무엇을 줄까요? ${KINDS[p.kind].name}가 좋아하는 걸 찾아봐요!`, 3000);
+  },
+  give(f){
+    if(this.st !== 'wait') return;
+    if(this.p.hunger >= 95){ SND.sad(); msg(`${this.p.name}는 배불러요! 🫃 조금 있다가 줘요`); return; }
+    this.food = f; this.st = 'drop'; this.t = 0; SND.click();
+  },
+  update(dt){
+    this.t += dt; const p = this.p;
+    if(this.st === 'drop' && this.t > .6){ const taste = TASTE[p.kind][this.food.id];
+      if(taste === 'no'){ this.st = 'refuse'; this.t = 0; SND.sad(); msg('😣 ' + (NO_MSG[p.kind+'-'+this.food.id] || '이건 싫어요!'), 3000); }
+      else { this.st = 'walk'; this.t = 0; } }
+    if(this.st === 'walk'){ this.px += (520 - this.px)*Math.min(1, dt*4); if(this.t > .8){ this.st = 'eat'; this.t = 0; } }
+    if(this.st === 'eat'){ if(Math.floor(this.t*3) !== this.lastChomp){ this.lastChomp = Math.floor(this.t*3); SND.chomp(); }
+      if(this.t > 1.8){ const taste = TASTE[p.kind][this.food.id], k = {love:1.25, ok:1, meh:.6}[taste];
+        p.hunger = clamp(p.hunger + this.food.fill*k, 0, 100); p.happy = clamp(p.happy + {love:14, ok:5, meh:1}[taste] + (this.food.id === 'treat' ? 6 : 0), 0, 100); if(taste === 'love') p.love = clamp(p.love+3,0,100);
+        msg((TASTE_MSG[taste]) + (FOOD_TIP[p.kind+'-'+this.food.id] ? '<br>' + FOOD_TIP[p.kind+'-'+this.food.id] : '') + ` · 배부름 ${Math.round(p.hunger)}`, 3200);
+        if(taste === 'love'){ heart(this.px, 300, 10, '😋'); SND.happy(); petSound(p); } else heart(this.px, 300, 3);
+        save(); this.st = 'back'; this.t = 0; this.food = null; } }
+    if(this.st === 'back'){ this.px += (700 - this.px)*Math.min(1, dt*3); if(this.t > .8) this.st = 'wait'; }
+    if(this.st === 'refuse' && this.t > 1.5){ this.st = 'wait'; this.food = null; }
+  },
+  draw(g){
+    bgRoom(g, '#fff3d6', '#c9a27e');
+    g.fillStyle = '#f4a261'; g.fillRect(60,120,260,150); g.fillStyle = '#fff'; g.fillRect(75,135,230,120); emo(g,'🍳',190,195,60);
+    g.fillStyle = '#e9c46a'; g.fillRect(720,110,220,170); emo(g,'🥫',780,190,50); emo(g,'🍯',880,190,50);
+    const p = this.p, refuse = this.st === 'refuse';
+    drawPet(g, p, this.px, 300 + (this.st === 'eat' ? 30 + Math.abs(Math.sin(this.t*10))*12 : 0), 160, {walk: this.st === 'walk' || this.st === 'back', flip: this.st === 'walk' || refuse, happy: this.st === 'eat' || this.st === 'wait' && p.hunger > 70});
+    // 밥그릇
+    g.fillStyle = '#e63946'; g.beginPath(); g.moveTo(400,520); g.lineTo(560,520); g.lineTo(540,570); g.lineTo(420,570); g.closePath(); g.fill(); g.fillStyle = '#ff8fa3'; g.beginPath(); g.ellipse(480,520,80,16,0,0,7); g.fill();
+    outlined(g, p.name, 480, 552, 18);
+    if(this.food){ const k = this.st === 'drop' ? Math.min(1, this.t/.6) : 1, eat = this.st === 'eat' ? Math.max(.2, 1 - this.t/1.8) : 1;
+      const x = 480, y = 120 + (505-120)*k; g.globalAlpha = eat; emo(g, this.food.e, x, y, 56*(.6+eat*.4)); g.globalAlpha = 1; }
+    if(refuse){ outlined(g, '🙅', this.px + 90, 200, 50); }
+    // 배부름 바
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.roundRect(330,30,340,46,23); g.fill(); g.fillStyle = '#f1e3d6'; g.beginPath(); g.roundRect(400,44,250,18,9); g.fill();
+    g.fillStyle = '#ff9f1c'; g.beginPath(); g.roundRect(400,44,Math.max(18,250*p.hunger/100),18,9); g.fill(); emo(g,'🍖',365,53,26);
+  },
+};
+
+/* ======================= 🦮 산책 ======================= */
+SCENES.walk = {
+  enter(p){
+    this.p = p; this.d = 0; this.goal = 2400; this.go = false; this.ev = []; this.coins = 0; this.st = 'walk'; this.t = 0; this.jumpT = 0; this.poopWarn = 0; this.met = 0; this.ended = false;
+    $('placeChip').textContent = `🦮 ${p.name} 산책`;
+    // 길 위 이벤트 만들기
+    let x = 500;
+    while(x < this.goal - 200){ x += rnd(160,300); const k = Math.random();
+      this.ev.push(k < .3 ? {type:'bone', x} : k < .48 ? {type:'flower', x} : k < .62 ? {type:'puddle', x} : k < .76 ? {type:'butterfly', x} : k < .9 ? {type:'poop', x} : {type:'friend', x}); }
+    if(!this.ev.some(e => e.type === 'friend')) this.ev.push({type:'friend', x:this.goal*.6});
+    for(const e of this.ev) if(e.type === 'friend') e.pet = S.adopted.length && Math.random() < .6 ? {...pick(S.adopted), visiting:true} : newPet();
+    setBottom([{e:'▶️', t:'꾹 눌러 걷기', id:'walkBtn', cls:'y', f:() => {}}, {e:'🏠', t:'그만하기', f:() => go('home')}]);
+    const wb = $('walkBtn'); const on = e => { e.preventDefault(); this.go = true; }, off = () => { this.go = false; };
+    wb.addEventListener('pointerdown', on); wb.addEventListener('pointerup', off); wb.addEventListener('pointerleave', off); wb.addEventListener('pointercancel', off);
+    msg('▶️ 버튼을 <b>꾹</b> 누르면 걸어요! 웅덩이 앞에서는 친구를 톡 눌러 점프! 💩는 꼭 치워요', 3800);
+  },
+  PX: 520,
+  update(dt){
+    const p = this.p; this.t += dt; this.jumpT = Math.max(0, this.jumpT - dt);
+    if(this.ended) return;
+    const blockingPoop = this.ev.find(e => e.type === 'poop' && e.on && !e.clean);
+    if(this.st === 'walk' && this.go){
+      if(blockingPoop){ if(this.poopWarn <= 0){ msg('💩 앗! 응가를 치워야 갈 수 있어요! 응가를 톡 눌러요', 2200); this.poopWarn = 2.5; } }
+      else this.d += 210*dt;
+    }
+    this.poopWarn -= dt;
+    if(this.st !== 'walk'){ if(this.t > this.stT){ this.st = 'walk'; } }
+    for(const e of this.ev){
+      const sx = e.x - this.d;
+      if(e.done) continue;
+      if(e.type === 'bone' && Math.abs(sx - this.PX) < 30){ e.done = true; this.coins++; S.coins++; SND.coin(); heart(this.PX, 380, 1, '🦴'); }
+      if(e.type === 'flower' && Math.abs(sx - this.PX) < 20){ e.done = true; this.stop(1.2, '킁킁~ 🌸 꽃 냄새를 맡아요'); p.happy = clamp(p.happy+3,0,100); }
+      if(e.type === 'butterfly' && Math.abs(sx - this.PX) < 40){ e.done = true; this.jumpT = .6; this.stop(.8, '🦋 나비다! 폴짝!'); p.happy = clamp(p.happy+3,0,100); SND.happy(); }
+      if(e.type === 'puddle' && Math.abs(sx - this.PX) < 25){ e.done = true;
+        if(this.jumpT > 0){ msg('🦘 점프 성공! 웅덩이를 넘었어요', 1500); SND.happy(); p.happy = clamp(p.happy+2,0,100); }
+        else { p.clean = clamp(p.clean-12,0,100); SND.splash(); msg('첨벙! 💦 흙탕물이 튀었어요 😆 (집에서 목욕시켜 줘요)', 2200); if(!p.dirt) p.dirt = []; p.dirt.push(...makeDirt(3)); } }
+      if(e.type === 'poop' && !e.on && Math.abs(sx - this.PX) < 10){ e.on = true; e.wx = e.x - 70; this.stop(1.3, `${p.name}가 응가를 했어요 💩 톡 눌러서 치워 줘요!`); SND.poop(); }
+      if(e.type === 'friend' && Math.abs(sx - this.PX - 150) < 20){ e.done = true; this.met++;
+        this.stop(2.2, e.pet.visiting ? `💌 입양 간 ${e.pet.name}를 만났어요! 새 가족이랑 산책 중이래요` : `🐾 동네 ${KINDS[e.pet.kind].name}를 만났어요! 킁킁 반가워~`);
+        heart(this.PX + 80, 300, 10); p.happy = clamp(p.happy+8,0,100); petSound(e.pet); }
+    }
+    if(this.d >= this.goal - this.PX - 60 && !this.ended){ this.ended = true; this.go = false;
+      p.happy = clamp(p.happy+25,0,100); p.hunger = clamp(p.hunger-10,0,100); p.love = clamp(p.love+6,0,100); S.coins += 5; save();
+      SND.win(); sparkle(this.PX, 300, 16);
+      modal(`<h2>🦮 산책 완료!</h2><div id="wkThumb"></div><p><b>${p.name}</b>가 아주 즐거워했어요!<br>😊 행복 +25 · 💕 친밀도 +6 · 🪙 +${5 + this.coins}<br><small>산책하면 배가 조금 고파져요 🍖</small></p><div class="row"><button class="btn" id="wkOk">집으로!</button></div>`);
+      const th = petThumb(p, 200); th.style.width = '150px'; $('wkThumb').appendChild(th); $('wkOk').onclick = () => { closeModal(); go('home'); }; }
+  },
+  stop(sec, text){ this.st = 'stop'; this.t = 0; this.stT = sec; if(text) msg(text, 2400); },
+  draw(g){
+    const d = this.d;
+    const sky = g.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#a8e0ff'); sky.addColorStop(1,'#f0fbff'); g.fillStyle = sky; g.fillRect(0,0,W,H);
+    emo(g,'☀️',880,80,60);
+    g.fillStyle = '#fff'; for(let i=0;i<5;i++){ const x = ((i*300 - d*.1) % 1300 + 1300) % 1300 - 150; g.beginPath(); g.arc(x,90+(i%2)*40,26,0,7); g.arc(x+30,78+(i%2)*40,32,0,7); g.arc(x+60,90+(i%2)*40,24,0,7); g.fill(); }
+    g.fillStyle = '#a5d98a'; g.beginPath(); g.moveTo(0,H); for(let x=0;x<=W;x+=20) g.lineTo(x, 330 - Math.sin((x + d*.3)/180)*40); g.lineTo(W,H); g.fill();
+    for(let i=0;i<8;i++){ const x = ((i*260 - d*.6) % 2080 + 2080) % 2080 - 200; emo(g, i%3===2 ? '🏡' : '🌳', x, 340, i%3===2 ? 90 : 110); }
+    g.fillStyle = '#7cc46a'; g.fillRect(0,420,W,H-420); g.fillStyle = '#e9d5a1'; g.fillRect(0,450,W,90); g.fillStyle = '#d6bf86'; for(let x=-((d)%80);x<W;x+=80) g.fillRect(x,492,40,6);
+    for(let i=0;i<6;i++){ const x = ((i*420 - d) % 2520 + 2520) % 2520 - 200; if(i%2) emo(g,'🪑',x,420,50); else { g.fillStyle = '#555'; g.fillRect(x,300,8,140); emo(g,'💡',x+4,290,34); } }
+    // 도착 표지판
+    const gx = this.goal - d; if(gx < W + 100){ g.fillStyle = '#8b5a33'; g.fillRect(gx,330,10,140); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(gx-60,300,130,50,12); g.fill(); g.strokeStyle = '#ff9f1c'; g.lineWidth = 4; g.stroke(); outlined(g,'🏠 집',gx+5,326,22,'#ff9f1c','#fff'); }
+    for(const e of this.ev){ const sx = (e.type === 'poop' && e.on ? e.wx : e.x) - d; if(sx < -100 || sx > W+100) continue;
+      if(e.type === 'bone' && !e.done) emo(g,'🦴',sx,480,36);
+      if(e.type === 'flower') emo(g,'🌸',sx,460,34);
+      if(e.type === 'puddle'){ g.fillStyle = 'rgba(110,80,50,.55)'; g.beginPath(); g.ellipse(sx,505,60,14,0,0,7); g.fill(); g.fillStyle = 'rgba(170,220,255,.5)'; g.beginPath(); g.ellipse(sx-10,502,30,5,0,0,7); g.fill(); }
+      if(e.type === 'butterfly' && !e.done) emo(g,'🦋',sx + Math.sin(this.t*3+e.x)*20, 360 + Math.sin(this.t*5+e.x)*20, 34);
+      if(e.type === 'poop' && e.on && !e.clean) emo(g,'💩',sx,500,34);
+      if(e.type === 'friend'){ drawPet(g, e.pet, sx, 400, 64, {flip:true, happy: e.done, walk: !e.done}); if(e.pet.visiting){ outlined(g, `💌 ${e.pet.name}`, sx, 330, 18, '#ffe066'); } }
+    }
+    // 목줄 + 내 친구
+    const p = this.p, jump = this.jumpT > 0 ? Math.sin((1 - this.jumpT/.6)*Math.PI)*70 : 0, walking = this.go && this.st === 'walk' && !this.ended;
+    emo(g,'🤚',200,330,54); g.strokeStyle = '#ff595e'; g.lineWidth = 4; g.beginPath(); g.moveTo(215,345); g.quadraticCurveTo(360, 430 - jump*.3, this.PX - 20, 440 - jump); g.stroke();
+    g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.ellipse(this.PX, 510, 50, 10, 0, 0, 7); g.fill();
+    drawPet(g, p, this.PX, 420 - jump, 74, {walk: walking, happy: true, dirty: p.clean < 60 ? (100-p.clean)/100 : 0});
+    // 진행 바
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.roundRect(250,60,500,30,15); g.fill(); g.fillStyle = '#7bd88f'; g.beginPath(); g.roundRect(254,64,Math.max(22,492*Math.min(1,d/(this.goal-this.PX-60))),22,11); g.fill();
+    emo(g,'🐾',250 + 500*Math.min(1,d/(this.goal-this.PX-60)),75,26); emo(g,'🏠',760,75,26); outlined(g, `🦴 ${this.coins}`, 200, 75, 22, '#fff');
+  },
+  down(x, y){
+    const p = this.p;
+    for(const e of this.ev) if(e.type === 'poop' && e.on && !e.clean && Math.hypot(x - (e.wx - this.d), y - 500) < 50){ e.clean = true; S.coins += 2; SND.coin(); msg('👍 봉투로 깨끗하게 치웠어요! 멋진 산책 매너 · 🪙 +2', 2000); sparkle(e.wx - this.d, 480, 6); return; }
+    if(Math.abs(x - this.PX) < 70 && y > 330 && y < 530 && this.jumpT <= 0){ this.jumpT = .6; petSound(p); }
+  },
+};
+
+/* ======================= 🏪 분양샵 ======================= */
+SCENES.shop = {
+  enter(){
+    $('placeChip').textContent = '🏪 멍냥이 분양샵'; this.cust = null; this.t = 0; this.st = 'empty';
+    setBottom([{e:'🔔', t:'손님 부르기', cls:'y', id:'callBtn', f:() => this.call()}, {e:'🏠', t:'집으로', f:() => go('home')}]);
+    if(!S.pets.length) msg('분양샵에 소개할 친구가 없어요. 🏔️ 산에서 친구를 구해 와요!', 0);
+    else msg('🔔 손님을 불러 보세요! 우리 친구를 입양하고 싶은 가족이 찾아와요', 3000);
+  },
+  call(){
+    if(!S.pets.length) return msg('소개할 친구가 없어요! 🏔️ 먼저 구출하러 가요');
+    if(this.st !== 'empty') return;
+    SND.bell();
+    if(S.adopted.length && Math.random() < .3){ this.cust = {letter:true, from: pick(S.adopted), face: Math.floor(Math.random()*FACE_SRCS.length)}; }
+    else { const p = pick(S.pets), fam = pick(FAMILIES); this.cust = {face: Math.floor(Math.random()*FACE_SRCS.length), fam, pet: p, x:-80}; }
+    this.cust.x = -80; this.st = 'enter'; this.t = 0;
+  },
+  update(dt){
+    this.t += dt; const c = this.cust;
+    if(this.st === 'enter'){ c.x += (330 - c.x)*Math.min(1, dt*3); if(this.t > 1.2){ this.st = 'talk'; this.offer(); } }
+    if(this.st === 'leave'){ c.x -= 400*dt; if(c.x < -120){ this.st = 'empty'; this.cust = null; } }
+  },
+  offer(){
+    const c = this.cust;
+    if(c.letter){ const p = c.from; S.coins += 5; save();
+      modal(`<h2>💌 편지가 왔어요!</h2><div id="ltThumb"></div><p><b>${p.family}</b>에서 보낸 편지예요.<br>"${pick([`${p.name}가 매일 공놀이를 해요! 너무 행복해요`, `${p.name} 덕분에 우리 집이 웃음꽃이 폈어요`, `${p.name}가 새 친구도 사귀었어요!`, `${p.name}랑 오늘도 산책했어요. 고마워요, 구조대!`])}"<br>🪙 +5 감사 선물</p><div class="row"><button class="btn" id="ltOk">기뻐요! 💕</button></div>`);
+      const th = petThumb(p, 200); th.style.width = '140px'; $('ltThumb').appendChild(th); $('ltOk').onclick = () => { closeModal(); SND.happy(); this.st = 'leave'; }; return; }
+    const p = c.pet, ready = p.hunger >= 60 && p.clean >= 70 && p.happy >= 60;
+    const needs = [p.hunger < 60 ? '🍖 배가 고파요 → 밥 주기' : '', p.clean < 70 ? '🛁 지저분해요 → 목욕하기' : '', p.happy < 60 ? '😊 기운이 없어요 → 산책·놀아 주기' : ''].filter(Boolean);
+    modal(`<h2>🏡 입양 문의가 왔어요!</h2>
+      <div class="cust"><img src="${FACE_SRCS[c.face]}"><div><b>${c.fam[0]}</b><br>"${c.fam[1]}"</div></div>
+      <div id="ofThumb"></div><p><b style="font-size:20px">${p.name}</b> (${KINDS[p.kind].name})를 가족으로 맞이하고 싶대요!</p>
+      <div style="max-width:300px;margin:6px auto;text-align:left">${statBar('🍖 배부름', p.hunger, '#ff9f1c')}${statBar('🛁 깨끗함', p.clean, '#4cc9f0')}${statBar('😊 행복', p.happy, '#ff8fab')}${statBar('💕 친밀도', p.love, '#c77dff')}</div>
+      ${ready ? '' : `<div class="need">손님: "조금 더 건강해지면 데려갈게요!"<br>${needs.join('<br>')}</div>`}
+      <div class="row"><button class="btn g" id="ofYes" ${ready ? '' : 'disabled'}>💝 입양 보내기</button><button class="btn r" id="ofNo">🙅 거절하기</button></div>`);
+    const th = petThumb(p, 200); th.style.width = '130px'; $('ofThumb').appendChild(th);
+    $('ofYes').onclick = () => this.accept(); $('ofNo').onclick = () => this.refuse(!ready);
+  },
+  accept(){
+    const c = this.cust, p = c.pet; closeModal();
+    const d = new Date(), date = `${d.getMonth()+1}월 ${d.getDate()}일`;
+    S.pets = S.pets.filter(x => x !== p); S.adopted.push({...p, family: c.fam[0], famFace: c.face, date}); S.rep++;
+    const bonus = 20 + Math.round(p.love/10); S.coins += bonus; save();
+    SND.win(); petSound(p);
+    modal(`<h2>💝 ${p.name}야, 행복해!</h2><canvas id="byeCv" width="420" height="230" style="width:100%;max-width:420px;background:#fff4e6;border-radius:18px"></canvas>
+      <p><b>${c.fam[0]}</b>의 가족이 되었어요!<br>🪙 +${bonus} · ⭐ 입양 ${S.rep}번째 ${S.rep % 2 === 0 && S.rep/2 <= 4 ? `<br>🎉 보호소가 넓어졌어요! 이제 ${cap()}마리까지 돌볼 수 있어요` : ''}</p>
+      <div class="row"><button class="btn" id="byeOk">잘 가~ 👋</button></div>`);
+    const g = $('byeCv').getContext('2d'); drawPet(g, p, 140, 90, 100, {happy:true, t:1}); const im = faces[c.face];
+    if(im.naturalWidth){ const k = 150/Math.max(im.naturalWidth, im.naturalHeight); g.drawImage(im, 300 - im.naturalWidth*k/2, 110 - im.naturalHeight*k/2, im.naturalWidth*k, im.naturalHeight*k); }
+    g.font = '40px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#000'; g.fillText('💕', 220, 70); g.fillText('🏡', 220, 190);
+    $('byeOk').onclick = () => { closeModal(); this.st = 'leave'; if(!S.pets.length) msg('모든 친구가 새 가족을 찾았어요! 🏔️ 산에 또 다른 친구가 기다릴지도 몰라요', 0); };
+  },
+  refuse(notReady){
+    const c = this.cust, p = c.pet; closeModal();
+    if(!notReady){ p.love = clamp(p.love+8,0,100); p.happy = clamp(p.happy+5,0,100); save(); petSound(p); msg(`손님: "아쉽지만 알겠어요!" · ${p.name}가 꼬리를 흔들어요 💕 (친밀도 +8)`, 3000); }
+    else msg(`손님: "${p.name}가 건강해지면 다시 올게요!" 👋`, 2500);
+    this.st = 'leave';
+  },
+  draw(g){
+    g.fillStyle = '#fff0f3'; g.fillRect(0,0,W,H); g.fillStyle = '#ffd6e0'; for(let x=0;x<W;x+=80) g.fillRect(x,0,40,H*.6);
+    g.fillStyle = '#e8c9a8'; g.fillRect(0,H*.6,W,H*.4);
+    g.fillStyle = '#ff8fab'; g.beginPath(); g.moveTo(0,0); for(let x=0;x<=W;x+=50) g.arc(x+25,40,25,Math.PI,0,true); g.lineTo(W,0); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(330,70,340,70,18); g.fill(); outlined(g,'🏪 멍냥이 분양샵',500,105,32,'#ff6b8a','#fff');
+    // 문
+    g.fillStyle = '#a5673f'; g.fillRect(30,170,150,220); g.fillStyle = '#bde0fe'; g.fillRect(50,190,110,90); emo(g,'🔔',105,160,30);
+    // 카운터
+    g.fillStyle = '#c08552'; g.fillRect(420,330,200,110); g.fillStyle = '#8b5a33'; g.fillRect(410,320,220,16); emo(g,'📋',470,300,40); emo(g,'🍬',580,300,36);
+    // 진열장 친구들
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(660,180,320,260,20); g.fill(); g.strokeStyle = '#ffb3c6'; g.lineWidth = 6; g.stroke();
+    outlined(g,'💕 가족을 기다려요',820,205,20,'#ff6b8a','#fff');
+    const ps = S.pets.slice(0,8); ps.forEach((p,i) => { const col = i%4, row = Math.floor(i/4); drawPet(g, p, 700 + col*78, 260 + row*110, 46, {happy: this.cust && this.cust.pet === p}); });
+    // 손님
+    const c = this.cust;
+    if(c){ const x = c.x, im = faces[c.face];
+      g.fillStyle = c.letter ? '#3a86ff' : ['#ffb703','#8ecae6','#90be6d','#f28482'][c.face % 4];
+      g.beginPath(); g.roundRect(x-40,380,80,110,26); g.fill(); g.fillStyle = '#3d5a99'; g.fillRect(x-30,480,24,60); g.fillRect(x+6,480,24,60);
+      if(im.naturalWidth){ const k = 120/Math.max(im.naturalWidth, im.naturalHeight); g.drawImage(im, x - im.naturalWidth*k/2, 320 - im.naturalHeight*k/2, im.naturalWidth*k, im.naturalHeight*k); }
+      if(c.letter) emo(g,'💌',x+50,420,40);
+      if(this.st === 'talk' && !c.letter){ g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x-20,200,200,56,18); g.fill(); g.fillStyle = '#6b3e26'; g.font = '900 17px sans-serif'; g.textAlign = 'center'; g.fillText(`${c.pet.name} 입양하고 싶어요!`, x+80, 230); }
+    } else if(S.pets.length){ outlined(g,'🔔 손님 부르기를 눌러요!',300,470,24,'#fff'); }
+  },
+};
+
+/* ======================= 루프 / 시작 ======================= */
+let lastT = performance.now();
+function loop(now){
+  const dt = Math.min(.05, (now - lastT)/1000); lastT = now;
+  const d = devicePixelRatio||1; ctx.setTransform(K*d,0,0,K*d,0,0); ctx.clearRect(0,0,W,H);
+  if(scene){ scene.update && scene.update(dt); scene.draw(ctx, dt); drawFx(ctx, dt); }
+  requestAnimationFrame(loop);
+}
+(function title(){
+  const g = $('titleCv').getContext('2d'); const demo = [{kind:'dog', ear:'floppy', fur:'#c68642'}, {kind:'cat', ear:'cat', fur:'#f4a261'}, {kind:'rabbit', ear:'bunny', fur:'#ffffff'}, {kind:'dog', ear:'pointy', fur:'#f1d3a1'}];
+  const pets = demo.map((d,i) => ({...d, face: (i*2 + Math.floor(Math.random()*FACE_SRCS.length)) % FACE_SRCS.length, spots:false, acc: ['ribbon',null,'flower',null][i]}));
+  const tick = () => { if($('title').classList.contains('hidden')) return; g.clearRect(0,0,560,220); pets.forEach((p,i) => drawPet(g, p, 80 + i*133, 80 + Math.sin(performance.now()/300 + i)*6, 78, {happy:true})); requestAnimationFrame(tick); }; tick();
+})();
+$('startBtn').onclick = () => { ac(); SND.happy(); $('title').classList.add('hidden'); refreshTop(); go('home'); };
+refreshTop(); requestAnimationFrame(loop);
+window.__P = { S, go, get scene(){ return scene; }, SCENES, save, newPet, openPanel, openAlbum, openAccShop };
+
+</script>
+
+
+
+
+
+
+</body>
+</html>
